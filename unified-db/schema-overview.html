@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report data schema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>/* Tokens from frontend/src/theme/tokens.css (docs/THEME.md). No client data on this page. */
+  :root{
+    --brand-50:#eef3ff; --brand-400:#5f80f7; --brand-600:#2a45cc;
+    --gray-0:#ffffff; --gray-25:#fafbfc; --gray-50:#f4f6f8; --gray-200:#dde2e8; --gray-300:#c4ccd5;
+    --gray-600:#4f5967; --gray-900:#171b21;
+    --bg-app:var(--gray-25); --bg-surface:var(--gray-0); --bg-subtle:var(--gray-50);
+    --border:var(--gray-200); --border-strong:var(--gray-300);
+    --text:var(--gray-900); --text-muted:var(--gray-600);
+    --primary:var(--brand-600); --primary-soft:var(--brand-50); --focus-ring:var(--brand-400);
+    --success:#15803d; --success-soft:#dcfce7; --warning:#b45309; --warning-soft:#fef3c7;
+    --font-sans:'Inter',ui-sans-serif,system-ui,'Segoe UI',sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',monospace;
+    --radius-sm:6px; --radius-md:8px; --radius-full:999px; --shadow-sm:0 1px 2px rgb(16 24 40 / 0.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg-app:#0d1014; --bg-surface:#171b21; --bg-subtle:#262c35; --border:#3a424e; --border-strong:#4f5967;
+      --text:#f4f6f8; --text-muted:#97a2af; --primary:#8eaaff; --primary-soft:#1e2a52;
+      --success:#4ade80; --success-soft:#14321f; --warning:#fbbf24; --warning-soft:#3a2a0c;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg-app);color:var(--text);font:14px/22px var(--font-sans)}
+  main{max-width:1180px;margin:0 auto;padding:32px 16px 64px}
+  h1{font-size:22px;line-height:30px;font-weight:600;margin:0 0 4px}
+  h2{font-size:17px;line-height:26px;font-weight:600;margin:40px 0 4px}
+  p.lead,.muted{color:var(--text-muted)} p.lead{margin:0 0 24px;max-width:760px}
+  code,.mono{font-family:var(--font-mono);font-size:12.5px}
+
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0}
+  .node{flex:1 1 150px;min-width:140px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);
+        padding:12px 14px;box-shadow:var(--shadow-sm);cursor:pointer;text-align:left;font:inherit;color:inherit;
+        transition:border-color .15s,background .15s}
+  .node:hover,.node[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
+  .node:focus-visible,.tcard summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+  .node b{display:block;font-family:var(--font-mono);font-size:13px;color:var(--primary)}
+  .node span{display:block;font-weight:600;margin-top:2px}
+  .node small{display:block;color:var(--text-muted);font-size:12.5px;line-height:18px;margin-top:4px}
+  .arrow{flex:0 0 24px;display:flex;align-items:center;justify-content:center;color:var(--text-muted)}
+  @media (max-width:720px){.arrow{flex-basis:100%;height:20px;transform:rotate(90deg)}}
+
+  /* layers */
+  .layer{margin-top:28px;scroll-margin-top:16px}
+  .layer-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px}
+  .layer-h .tag{font-family:var(--font-mono);font-size:12.5px;padding:1px 8px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary)}
+  .layer-h h3{margin:0;font-size:15px;font-weight:600}
+  .layer-h p{margin:0;color:var(--text-muted);font-size:12.5px}
+  .layer.dim{opacity:.35}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+  .tcard{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
+  .tcard summary{list-style:none;cursor:pointer;padding:10px 12px;border-radius:var(--radius-md)}
+  .tcard summary::-webkit-details-marker{display:none}
+  .tcard .nm{font-family:var(--font-mono);font-size:13px;font-weight:500}
+  .tcard .nm em{font-style:normal;color:var(--text-muted);font-weight:400;font-size:12px;margin-left:6px}
+  .tcard .why{color:var(--text-muted);font-size:12.5px;line-height:18px;margin-top:2px}
+  .tcard .more{float:right;color:var(--text-muted);font-size:12px;transition:transform .15s}
+  .tcard[open] .more{transform:rotate(90deg)}
+  .cols{display:flex;flex-wrap:wrap;gap:4px;padding:0 12px 12px}
+  .col{font-family:var(--font-mono);font-size:11.5px;padding:1px 6px;border-radius:var(--radius-sm);background:var(--bg-subtle);border:1px solid var(--border)}
+  .col.key{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+  .tcard.star{border-color:var(--primary);border-width:2px}
+
+  /* fact anatomy */
+  .anat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .band{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px}
+  .band h4{margin:0 0 2px;font-size:13px;font-weight:600}
+  .band p{margin:0 0 8px;color:var(--text-muted);font-size:12.5px;line-height:18px}
+  .band .cols{padding:0}
+  .band.metrics{border-top:3px solid var(--success)} .band.lineage{border-top:3px solid var(--primary)}
+  .band.what{border-top:3px solid var(--text-muted)} .band.extra{border-top:3px solid var(--warning)}
+  .tablewrap{overflow-x:auto;margin-top:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-surface)}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{background:var(--bg-subtle);font-weight:600;font-family:var(--font-mono);font-size:11.5px}
+  td.n{text-align:right} td.null{color:var(--text-muted);font-style:italic}
+  tr:last-child td{border-bottom:0}
+
+  /* steps + rules */
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  ol.steps li{counter-increment:s;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 12px 12px 44px;position:relative;font-size:13px;line-height:20px}
+  ol.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:22px;height:22px;border-radius:var(--radius-full);background:var(--primary);color:var(--bg-surface);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  ol.steps li,.rule{overflow-wrap:anywhere}
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+  .rule{background:var(--bg-surface);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;line-height:20px}
+  .rule b{display:block}
+  .note{font-size:12.5px;color:var(--text-muted);margin-top:8px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>How report data is stored</h1>
+  <p class="lead">Every downloaded report passes through six layers, one Postgres schema each. Each layer keeps its input untouched and adds one thing. Click a layer to jump to it; click a table to see all its columns.</p>
+
+  <div class="flow" id="flow"></div>
+
+  <div id="layers"></div>
+
+  <h2>The unified table: <code>wh.fact_ad</code></h2>
+  <p class="muted" style="margin:0">One row = one day (or one period) × one campaign × one breakdown, for one brand on one platform. Partitioned by month.</p>
+  <div class="anat" id="anat" style="margin-top:12px"></div>
+
+  <p class="note">Example rows (invented values). An empty metric means <b>the platform does not report it</b>, never zero.</p>
+  <div class="tablewrap"><table id="example"></table></div>
+
+  <h2>What happens when a report is downloaded again</h2>
+  <ol class="steps">
+    <li>The new file gets its own <code>report_files</code> row. The old file is kept; only <code>is_latest</code> moves.</li>
+    <li>A new <code>ingest.loads</code> row runs the checks (header, grain, brand, totals). A failed check holds the load.</li>
+    <li>Rows are parsed into <code>stage.parsed_rows</code>, mapped with the active mapping version, and written to <code>wh.fact_ad</code>.</li>
+    <li>On publish, <code>ingest.slices.current_load_id</code> points each (brand, report, day) at the new load. Changed days are logged in <code>wh.restatements</code>.</li>
+    <li>The outbox queues a refresh; <code>mart.*</code> is rebuilt for those days and dashboards pick it up.</li>
+  </ol>
+
+  <h2>Rules the schema enforces</h2>
+  <div class="rules">
+    <div class="rule"><b>Raw files never change</b>Bytes are stored as downloaded, with checksum and period. Everything else can be rebuilt from them.</div>
+    <div class="rule"><b>Empty is not zero</b>A missing metric stays NULL. <code>wh.metric_availability</code> turns it into "Not available" on dashboards.</div>
+    <div class="rule"><b>Ratios come from sums</b>CTR, CPC, ROAS are computed as Σ/Σ at query time. The platform's own ratios sit in <code>reported</code>, for checks only.</div>
+    <div class="rule"><b>No double counting</b>Marts read only each platform's main daily report (<code>wh.headline_sources</code>). Breakdowns (keyword, placement…) are never added on top.</div>
+    <div class="rule"><b>Current data via slices</b>The current numbers are the facts of <code>slices.current_load_id</code>. Old loads stay for audit.</div>
+    <div class="rule"><b>Brand-scoped access</b>Every query is filtered to the user's brands (RBAC plus row-level security).</div>
+  </div>
+</main>
+
+<script>
+const LAYERS = [
+  {id:"raw", schema:"public", title:"Raw files", short:"Downloaded bytes + metadata",
+   about:"One row per downloaded file. The file itself stays on disk, byte for byte.",
+   tables:[
+     {n:"report_files", why:"Brand, platform, report, period, checksum, header row, which version is latest.",
+      c:"id, task_id, run_id, brand_id, platform_key, category_key, portal_key, report_key, period_start, period_end, extracted_at, storage_path, original_filename, size_bytes, sha256, header_row, header_hash, header_changed, is_latest",
+      k:"brand_id, portal_key, report_key, period_start, period_end, sha256, is_latest"}]},
+  {id:"ingest", schema:"ingest", title:"Control", short:"What to load and how",
+   about:"Decides which reports feed the store, how columns map, and which load is current.",
+   tables:[
+     {n:"report_policies", why:"Per report: feed on/off, how many days back it can still change.", c:"portal_key, report_key, feed_warehouse, restatement_window_days, reconcile_weekly, updated_by, updated_at", k:"feed_warehouse, restatement_window_days"},
+     {n:"mapping_versions", why:"Versioned mapping per report sheet: grain and status (draft / active / retired).", c:"id, portal_key, report_key, sheet, version, grain, spec, status, notes, created_at, activated_at, activated_by", k:"version, grain, status"},
+     {n:"column_mappings", why:"Raw column → unified field, with role and transform.", c:"id, mapping_version_id, position, source_column, role, target_key, weight, transform, status, evidence, question_ref", k:"source_column, role, target_key"},
+     {n:"loads", why:"One per file load: status, why it is held, who approved, when published.", c:"id, report_file_id, parser_version, mapping_set_hash, mapping_version_ids, status, quarantine_reason, repull_suggestion, slice_summary, rows_parsed, rows_facts, queued_at, started_at, finished_at, approved_by, approved_at, published_at, attention_cleared_at, attention_cleared_by", k:"report_file_id, status, quarantine_reason, published_at"},
+     {n:"checks", why:"Every check run on a load: header, grain, brand, totals.", c:"id, load_id, check_key, severity, passed, expected, observed, detail, at", k:"check_key, severity, passed"},
+     {n:"slices", why:"Which load is current for each brand × report × day.", c:"id, brand_id, portal_key, report_key, sheet, period_start, period_end, current_load_id, content_hash, first_observed_at, last_observed_at, restated_count", k:"current_load_id, period_start, period_end, restated_count", star:true},
+     {n:"mart_refresh_outbox", why:"Queue of mart refreshes after a publish.", c:"id, brand_id, platform_key, date_from, date_to, trigger, status, attempts, last_error, created_at, next_attempt_at, dispatched_at, started_at, completed_at", k:"date_from, date_to, status"}]},
+  {id:"stage", schema:"stage", title:"Parsed rows", short:"File rows as JSON",
+   about:"Each file's rows as read, before mapping. Lets a load be re-mapped without re-reading the file. Partitioned by month.",
+   tables:[{n:"parsed_rows", why:"One row per source row, as JSON.", c:"load_id, report_file_id, sheet, row_no, raw_row_json, loaded_at", k:"load_id, row_no, raw_row_json"}]},
+  {id:"wh", schema:"wh", title:"Unified store", short:"The single source of truth",
+   about:"One fact table for all platforms, plus lookup tables and the rules that read it.",
+   tables:[
+     {n:"fact_ad", why:"Every ad metric from every platform, one row per day × campaign × breakdown. See the anatomy below.", c:"", k:"", star:true, fact:true},
+     {n:"dim_campaign", why:"Campaigns per portal, with the platform's own id.", c:"id, portal_key, platform_id, name, brand_id, ad_product, campaign_type, status, pacing, first_seen, last_seen", k:"portal_key, platform_id, name"},
+     {n:"dim_ad_group", why:"Ad groups / sub-campaigns under a campaign.", c:"id, campaign_id, platform_id, name, first_seen, last_seen", k:"campaign_id, platform_id"},
+     {n:"dim_ad_product", why:"Platform ad type → house group (Search, Banner, Recommendation…).", c:"portal_key, raw_value, house_group", k:"raw_value, house_group"},
+     {n:"dim_product", why:"Products (SKU) with EAN and categories.", c:"id, portal_key, platform_product_id, name, ean, category_l1, category_l2, brand_id", k:"platform_product_id, ean"},
+     {n:"dim_placement", why:"Ad placements per portal.", c:"id, portal_key, raw_value, name", k:"raw_value"},
+     {n:"dim_city", why:"Cities with spelling aliases.", c:"id, name, aliases", k:"name"},
+     {n:"brand_aliases", why:"Names a portal uses for a brand, for the brand check.", c:"portal_key, raw_value, brand_id, created_by, created_at", k:"raw_value, brand_id"},
+     {n:"headline_sources", why:"Each platform's main daily report: the only one marts sum.", c:"portal_key, report_key, sheet, platform_key, active, notes", k:"report_key, sheet, platform_key", star:true},
+     {n:"metric_definitions", why:"Every metric: name, unit, formula, whether it can be summed.", c:"key, display_name, unit, kind, formula, additive, platform_key, active", k:"key, formula, additive"},
+     {n:"metric_availability", view:true, why:"Which platform reports which metric (drives \"Not available\").", c:"platform_key, portal_key, report_key, sheet, metric_key, available", k:"platform_key, metric_key, available"},
+     {n:"reconciliation_rules", why:"Cross-report totals checks with tolerances.", c:"id, rule_key, portal_key, report_key, sheet, ad_product, against_report, metric, kind, tolerance_abs, expected_coverage, per_day, active, notes, tolerance_pct", k:"against_report, metric, tolerance_pct"},
+     {n:"restatements", why:"Days whose numbers changed on a re-download, with the deltas.", c:"id, slice_id, old_load_id, new_load_id, old_report_file_id, new_report_file_id, cause, deltas, at", k:"slice_id, deltas"}]},
+  {id:"mart", schema:"mart", title:"Marts", short:"Pre-summed for dashboards",
+   about:"Built only from headline sources. Each metric has a twin _n column that counts how many rows reported it, so coverage can be shown.",
+   tables:[
+     {n:"ad_daily", why:"Brand × platform × ad type × day.", c:"brand_id, platform_key, ad_product, date, impressions, clicks, spend, atc, atc_direct, revenue, revenue_direct, orders, orders_direct, units, units_direct, ntb_users, impressions_n … ntb_users_n, fact_rows, file_ids", k:"brand_id, platform_key, ad_product, date"},
+     {n:"ad_daily_campaign", why:"Same, per campaign and ad group.", c:"brand_id, platform_key, ad_product, date, campaign_id, ad_group_id, 12 metrics, 12 _n counts, fact_rows, file_ids", k:"campaign_id, ad_group_id, date"},
+     {n:"ad_period", why:"Range-grain rows (reports that only give a period total).", c:"brand_id, platform_key, ad_product, period_start, period_end, 12 metrics, 12 _n counts, fact_rows, file_ids", k:"period_start, period_end"},
+     {n:"freshness", why:"Data-through date per brand and platform.", c:"brand_id, platform_key, data_through, period_through, last_published_at, data_version, refreshed_at", k:"data_through, last_published_at"},
+     {n:"refresh_log", why:"Every mart refresh and how long it took.", c:"id, data_version, brand_id, platform_key, date_from, date_to, rows, took_ms, trigger, at", k:"date_from, date_to, took_ms"}]},
+  {id:"app", schema:"app", title:"Dashboards", short:"What users build",
+   about:"No-code dashboards. They store chart specs, never numbers; the server computes every value from marts.",
+   tables:[
+     {n:"dashboards", why:"Name, layout, default filters.", c:"id, owner_user_id, name, description, layout, filters, is_template, version, created_at, updated_at, deleted_at", k:"name, layout, filters"},
+     {n:"widgets", why:"Charts on a dashboard.", c:"id, dashboard_id, title, chart, spec, grid, position", k:"chart, spec"},
+     {n:"dashboard_versions", why:"Snapshot per save.", c:"dashboard_id, version, snapshot, saved_by, saved_at", k:"version, snapshot"},
+     {n:"dashboard_shares", why:"Who can see or edit.", c:"id, dashboard_id, user_id, brand_id, audience, can_edit, created_by, created_at", k:"audience, can_edit"},
+     {n:"saved_views", why:"Saved filter sets per user.", c:"id, dashboard_id, user_id, name, filters, is_default, created_at", k:"filters, is_default"},
+     {n:"saved_charts", why:"Standalone saved charts.", c:"id, owner_user_id, name, chart, spec, created_at, updated_at", k:"chart, spec"},
+     {n:"formula_metrics", why:"User-defined metrics from formulas.", c:"id, name, expression, unit, version, created_by, updated_by, created_at, updated_at, archived_at", k:"expression, unit"}]},
+];
+
+const FACT = [
+  {cls:"lineage", h:"Where it came from", p:"Traces every number back to a file and a mapping.", c:["load_id","slice_id","report_file_id","row_key","mapping_version_id","parser_version","observed_at","superseded_at"]},
+  {cls:"what", h:"What it describes", p:"Time, brand, platform, campaign, and the breakdown (keyword, placement, city…).", c:["date","period_start","period_end","grain","brand_id","platform_key","portal_key","report_key","sheet","ad_product","campaign_id","ad_group_id","breakdown","breakdown_key","match_type"]},
+  {cls:"metrics", h:"12 unified metrics", p:"Additive numbers only. NULL when the platform doesn't report it.", c:["impressions","clicks","spend","atc","atc_direct","revenue","revenue_direct","orders","orders_direct","units","units_direct","ntb_users"]},
+  {cls:"extra", h:"Extras", p:"ext: platform-only metrics. reported: the platform's own ratios, for checks.", c:["ext","reported"]},
+];
+
+const EX_COLS = ["date","platform_key","ad_product","campaign","breakdown","breakdown_key","impressions","clicks","spend","revenue","orders","units"];
+const EX_ROWS = [
+  ["2026-10-12","zepto","sp","Campaign A","—","—",48210,1310,6240,31800,212,null],
+  ["2026-10-12","blinkit","keyword_targeting","Campaign B","keyword","fruit juice",22950,null,2980,14410,null,174],
+  ["2026-10-12","instamart","search","Campaign C","—","—",17400,402,1850,9120,61,null],
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const chips = (all, keys) => {
+  const k = new Set((keys||"").split(",").map(s=>s.trim()).filter(Boolean));
+  return all.split(",").map(s=>s.trim()).filter(Boolean).map(c=>`<span class="col${k.has(c)?" key":""}">${esc(c)}</span>`).join("");
+};
+
+document.getElementById("flow").innerHTML = LAYERS.map((l,i)=>
+  (i?`<div class="arrow" aria-hidden="true">→</div>`:"") +
+  `<button class="node" data-id="${l.id}" aria-pressed="false"><b>${l.schema}</b><span>${esc(l.title)}</span><small>${esc(l.short)}</small></button>`).join("");
+
+document.getElementById("layers").innerHTML = LAYERS.map(l=>`
+  <section class="layer" id="L-${l.id}">
+    <div class="layer-h"><span class="tag">${l.schema}</span><h3>${esc(l.title)}</h3><p>${esc(l.about)}</p></div>
+    <div class="grid">${l.tables.map(t=>`
+      <details class="tcard${t.star?" star":""}"${t.fact?' data-fact':''}>
+        <summary><span class="more">›</span><div class="nm">${l.schema}.${t.n}${t.view?"<em>view</em>":""}</div><div class="why">${esc(t.why)}</div></summary>
+        <div class="cols">${t.fact?FACT.map(b=>chips(b.c.join(","),b.cls==="metrics"?b.c.join(","):"")).join(""):chips(t.c,t.k)}</div>
+      </details>`).join("")}</div>
+  </section>`).join("");
+
+document.getElementById("anat").innerHTML = FACT.map(b=>`
+  <div class="band ${b.cls}"><h4>${esc(b.h)}</h4><p>${esc(b.p)}</p><div class="cols">${chips(b.c.join(","))}</div></div>`).join("");
+
+const fmt = v => typeof v==="number" ? v.toLocaleString("en-IN") : esc(v);
+document.getElementById("example").innerHTML =
+  `<thead><tr>${EX_COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>` +
+  EX_ROWS.map(r=>`<tr>${r.map(v=> v===null?`<td class="null n">NULL</td>`:`<td${typeof v==="number"?' class="n"':""}>${fmt(v)}</td>`).join("")}</tr>`).join("") + `</tbody>`;
+
+const nodes = [...document.querySelectorAll(".node")];
+nodes.forEach(n=>n.addEventListener("click",()=>{
+  const on = n.getAttribute("aria-pressed")!=="true";
+  nodes.forEach(x=>x.setAttribute("aria-pressed","false"));
+  document.querySelectorAll(".layer").forEach(s=>s.classList.toggle("dim", on && s.id!=="L-"+n.dataset.id));
+  if(on){ n.setAttribute("aria-pressed","true"); document.getElementById("L-"+n.dataset.id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
+}));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ nodes.forEach(x=>x.setAttribute("aria-pressed","false")); document.querySelectorAll(".layer").forEach(s=>s.classList.remove("dim")); }});
+</script>
+</body>
+</html>
