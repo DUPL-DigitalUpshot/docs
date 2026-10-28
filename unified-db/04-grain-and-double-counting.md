@@ -104,11 +104,12 @@ A **slice** is (brand_id, portal_key, report_key, sheet, period_start, period_en
 **Measured restatements (2026-10-02):**
 - **Blinkit** changes its **spend** for only the trailing ~3 days, by up to ₹24.70. In two pairs of pulls, 141 of 1,754 and 109 of 2,004 campaign-days differed, all in the last 3 days. **Outcomes take longer.** Re-checked 2026-10-14 on all metrics: sales, ATC, units and new users change for up to **7 days**, by up to ₹4,426 per key, and 3–10% of changes are decreases. Confirmed on 2026-10-15 against settled per-day pulls: nothing changed 8 or more days back, so the minimum window is 8 days ([11](11-mapping-blinkit.md) §4). The earlier "15 of 38 matched, ±₹2.30" compared two different exports, not two pulls of the same one.
 - **Instamart** restates too: the trailing ~3 days, by up to ₹90.
+- **Zepto** never changed spend after the day; revenue and orders stopped changing 11–12 days after it (brand 2, Oct 2026). Window 12 days (0028); the daily re-check pulls each day again on day 13 (DECISIONS 2026-10-27).
 - **FK Minutes** never changed spend, but attributed revenue (direct + indirect) kept growing: +13% to +17% for a month re-pulled a few days later, and 24 Aug grew +19.5% between the day being 7 and 11 days old ([13](13-mapping-fk-minutes.md)). ⚠ Proposed: a 14-day window for `fkminutes.ads` until ❓Q14 is answered.
 - **Zepto** is not yet measured (❓Q14). ⚠ Default 5 days until two pulls of the same days are compared.
 
 **Rules:**
-- The restatement window is set **per portal**, on its reports in `ingest.report_policies.restatement_window_days`: Blinkit 5 days (covers spend, not outcomes: 10 proposed, ❓Q14), Instamart 5, FK Minutes 14 ⚠, Zepto 5 ⚠ (unmeasured). It is not T-15 everywhere. Stage A's "Refresh last 15 days" preset (FR-28a) still works; it simply re-observes more slices.
+- The restatement window is set **per portal**, on its reports in `ingest.report_policies.restatement_window_days`: Blinkit 5 days (covers spend, not outcomes: 10 proposed, ❓Q14), Instamart 5, FK Minutes 14 ⚠, Zepto 12 (measured). It is not T-15 everywhere. Stage A's "Refresh last 15 days" preset (FR-28a) still works; it simply re-observes more slices.
 - Days inside the window are drawn as **provisional** (icon + word).
 - `wh.restatements` lists every slice whose numbers changed, with the old value, the new value and both source files, so a client question like "why did last Tuesday change?" can be answered with evidence.
 

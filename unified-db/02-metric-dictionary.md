@@ -64,6 +64,8 @@ These sit in `wh.fact_ad.ext jsonb`. They can be charted only while exactly one 
 
 `wh.fact_ad.reported jsonb`. These are shown only at the grain they came at, and never added up across rows or days. Budgets and bids are **campaign settings, never spend**.
 
+**Exception, unique counts** (`unique_reach`, `unique_considerations`, `unique_clicks`, `reach`): an analyst may ask for their average, min or max per day, or, under Advanced, a labelled *Sum of days* that counts a person once per day they appear ([24](24-analytics-builder.md) §3.1; DECISIONS 2026-10-26, not built yet).
+
 | Key | Platform | Source column | Meaning |
 |---|---|---|---|
 | `robas` | Zepto | Robas | unknown ratio ❓Q7 |
@@ -106,6 +108,8 @@ These sit in `wh.fact_ad.ext jsonb`. They can be charted only while exactly one 
 | `units_indirect`, `atc_indirect`, `orders_indirect` | … (other SKUs) | total − direct (rule 4) | count |
 | `spend_share` | Share of spend | Σspend(slice) / Σspend(all selected) | % |
 | `revenue_share` | Share of ad revenue | Σrevenue(slice) / Σrevenue(all) | % |
+
+**Formula fields** (doc 24 §3.1.1) are derived metrics people write themselves, in Excel syntax, and follow the same rules: computed from sums in every cell (rule 2), any missing input "not available" (rule 3), and not on Instamart when they combine a direct metric with its total (rule 4).
 
 The display names above are placeholders. The names clients expect (ROAS vs ROI vs ROBA vs ACOS) are ❓Q7.
 

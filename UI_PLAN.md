@@ -345,6 +345,20 @@ Page shell: h1 is the page name; tabs **Needs attention | Reports | Imports**; t
 ### 3.17 Analytics (`/analytics`, everyone with an Ads grant; added 2026-10-03)
 
 The no-code dashboard builder; full design in `docs/unified-db/24-analytics-builder.md`.
+
+**Formula fields** (added 2026-10-26, doc 24 §3.1.1):
+- In the chart editor, **Add value** has a **Formulas** section under Money · Volume · Rates.
+  - Each formula shows its expression.
+  - ✎ appears for the maker or an admin.
+  - **New formula…** sits at the bottom.
+- **The formula dialog:**
+  - a Name;
+  - a monospace formula bar that starts with `=`: `[` lists the fields, a letter lists the functions with Excel's signature, and the signature of the function under the caret shows below;
+  - an **Insert field…** menu, and function chips (IF, IFERROR, ROUND, MIN, MAX, ABS, AND, OR) that wrap the selection;
+  - a live check line: *Ready: =…*, or the problem in words with the character marked;
+  - **Show as**: Number, Rupees, Times or Percent;
+  - when editing: "Used by N charts; they will change with it", and a two-step **Archive**.
+- A new formula is added to the chart's values as soon as it is saved.
 ```
  Analytics › Dinshaw's overview                     [ Saved views ▾ ] [ Share ] [ Edit ]
  [Brands ▾] [Platforms ▾] [Ad type ▾] [Last 30 days ▾] [vs previous period ▾]

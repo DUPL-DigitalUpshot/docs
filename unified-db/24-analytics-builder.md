@@ -61,10 +61,43 @@ Everyone with an Ads grant builds: admins, managers and executives. Editing is a
 | share | spend share, revenue share | from totals over everything selected | — |
 | `ext` (one platform only) | Blinkit claimables, Instamart branded clicks | as base, **only while exactly one platform is selected**; otherwise greyed with the reason | Sum |
 | `reported` | bids, budgets, ranks | never aggregated; shown only in tables at their own grain | — |
+| `reported` unique counts | Zepto unique reach / considerations, Blinkit reach / unique clicks | Day by day; average / min / max **per day**. Under Advanced: *Sum of days*, labelled "counts a person once per day they appear"; never in headline tiles (DECISIONS 2026-10-26, not built yet) | — |
+| formula field (§3.1.1) | Net ROAS `=([Ad revenue] - [Ad spend]) / [Ad spend]` | **From totals**: the formula on each cell's paired sums; *simple average per day* under Advanced | From totals |
 
 - **NULL ≠ 0.** A cell with no reporting platform is blank, never 0.
 - **Partial totals.** A total that leaves out a platform which doesn't report the metric is marked **Partial**, with a tooltip naming the platforms: "CTR: not available for Blinkit".
 - **Metric names** follow [02](02-metric-dictionary.md) until ❓Q7 settles them.
+
+### 3.1.1 Formula fields (added 2026-10-26)
+
+The analysis team writes its own values the way it writes Excel, and saves them for everyone:
+
+```
+=([Ad revenue] - [Ad spend]) / [Ad spend]
+=IF([Orders] > 0, [Ad spend] / [Orders], 0)
+=IFERROR(ROUND([Ad spend] / [Clicks], 2), 0)
+```
+
+- **Syntax** (`analytics/formula.py`, a hand-written parser; nothing is evaluated as code):
+  - a leading `=` (optional); fields in square brackets by the name people see, or a bare name or key;
+  - `+ - * / ^`, comparisons `= <> < > <= >=`, `10%`;
+  - functions `IF`, `IFERROR`, `AND`, `OR`, `NOT`, `MIN`, `MAX`, `ABS`, `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `SUM`, with Excel's names and argument order.
+  - No cells or ranges: a formula names fields.
+- **How it is computed: like an Excel PivotTable calculated field.**
+  - Every input is summed over the grain rows that carry *all* of them, and the formula runs on those sums in every cell, subtotal and total, Top N's Other included.
+  - So a month's `[Ad revenue] / [Ad spend]` is Σrevenue / Σspend, as the built-in ROAS is.
+  - A built-in rate inside a formula is its base sums (`[ROAS]` is Σrevenue / Σspend).
+- **NULL ≠ 0.**
+  - A field the platform doesn't report makes the result *not available*.
+  - `IFERROR` catches division by zero and overflow, never missing data.
+- **Fields a formula may use:** base metrics, and the built-in rates and differences.
+  - Not yet: shares, `ext` values (one platform only), `reported` values, and other formulas.
+- **Availability** is that of its inputs. A formula combining a `*_direct` metric with its total is not available on Instamart (doc 02 rule 4).
+- **Stored once** in `app.formula_metrics` (migration 0026) with its fields by key, so renaming a label never breaks it. Charts name it `f_<id>`.
+  - An edit bumps `version`, and the result cache key carries the versions of the formulas a chart uses.
+  - Archiving hides it from the picker; charts that use it keep computing.
+  - A formula whose field no longer exists is refused with `formula_broken`.
+- **Who may:** anyone with Ads access lists, checks and creates. Only its maker or an admin edits or archives it.
 
 ### 3.2 Dimensions
 
@@ -187,6 +220,8 @@ A 40-slice pie is still allowed. It comes with a hint: "Too many slices to read 
 | `GET /catalogue` | metrics (with kind, unit, allowed aggregations), dimensions (spine / breakdown), per-platform availability, chart types with their wells, recommendation rules |
 | `POST /query` | spec → `{rows, totals, compare_rows, coverage, freshness, provisional_days, restated, source_file_ids?, took_ms}`; refusals carry `{detail, code}` |
 | `POST /filter-impact` | spec + a filter → what it keeps |
+| `GET / POST /formulas`, `PATCH / DELETE /formulas/{id}` | formula fields (§3.1.1): list (with `can_edit`, `used_by`), create, edit (maker or admin; bumps `version`), archive. Unreadable formulas are `formula_invalid`; a taken name, or a built-in field's, is `formula_name_taken` |
+| `POST /formulas/check` | `{expression}` → `{ok, expression (readable), fields, error: {code, detail, position}}`, for the formula bar while typing |
 | `POST /repull` | `{brand_id, report_type_key, date_start, date_end}` → a manual run re-pulling a headline report's missing days (one file per day where the report supports it). Permission of *Run now* (FR-5, FR-5a); `repull_pending` (409) when an unfinished run already covers those days. Each `coverage.missing` entry of `/query` carries `portal_key`, `report_type_key` and this viewer's `can_repull` / `repull_pending`, set after the shared cache |
 | `GET/POST/PATCH/DELETE /dashboards…` | CRUD, versions, duplicate, reset, shares, saved views, templates, my charts |
 

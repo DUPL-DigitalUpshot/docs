@@ -8,10 +8,10 @@ The quick-scan view. For the detail behind any cell, see the platform's mapping 
 
 | Canonical | Zepto | Blinkit | Instamart | FK Minutes | Flipkart marketplace | BigBasket |
 |---|---|---|---|---|---|---|
-| `impressions` | Impressions ✅ | Impressions ✅ | TOTAL_IMPRESSIONS ✅ | Views ⚠ | Views ⚠ | Ad Impressions / Impressions ✅ |
+| `impressions` | Impressions ✅ | Impressions ✅ | TOTAL_IMPRESSIONS ✅ | — (Views kept as an FK-only field, DECISIONS 2026-10-27) | Views ⚠ | Ad Impressions / Impressions ✅ |
 | `clicks` | Clicks ✅ | — (unique only) | TOTAL_CLICKS ✅ | Clicks — keyword breakdown only ✅ | Clicks ✅ | Clicks — awareness only; not in summary ⚠ partial |
 | `spend` | Spend ✅ | Estimated Budget Consumed ✅ (= served ±₹1) ❓Q6 | TOTAL_BUDGET_BURNT ✅ | Ad Spend ✅ | Ad Spend / SUM(cost) ✅ | Ad Spend / Spend / Cost ✅ |
-| `atc` | Atc ✅ ❓Q8 | Direct + Indirect ATC ✅ | TOTAL_A2C ✅ | Actions ⚠ ❓Q5 | — | Add to Cart — products breakdown only ✅ |
+| `atc` | Atc ✅ ❓Q8 | Direct + Indirect ATC ✅ | TOTAL_A2C ✅ | — (Actions kept as an FK-only field, DECISIONS 2026-10-27) | — | Add to Cart — products breakdown only ✅ |
 | `atc_direct` | — | Direct ATC ✅ | — | — | — | — |
 | `revenue` | Revenue ✅ ❓Q2 | Direct + Indirect Sales ✅ | TOTAL_GMV ✅ ❓Q3 | Direct + Indirect Revenue ✅ | Total Revenue (Rs.) ✅ | Ad Revenue ✅ |
 | `revenue_direct` | — | Direct Sales ✅ | DIRECT_GMV_14_DAYS ⚠ ❓Q3 | Direct Revenue ✅ | Direct Revenue — breakdown only (not in daily) ✅ | Ad Rev − Other SKU Ad Rev — breakdown only ⚠ |

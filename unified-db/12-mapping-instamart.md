@@ -101,7 +101,11 @@ Headline = **`auto_date`** (daily). Compared on overlapping actual dates (§1):
 
 ❓Q3 attribution window · ❓Q8 conversions = orders? · ❓Q14 restatement window (measured ~3 days) · ❓Q23 how deep to drill into granular · ❓Q24 branded searches · ❓Q25 what `AUTO_` means.
 
-## 6. Before Instamart ingest (phase 3)
+## 6. Before Instamart ingest (phase 3) — done 2026-10-27
+
+Done: `AD_PROPERTY` is `role: ignore` (its value is the row's ad product; the grain still reads it), and the four values sit in house groups (0029). Also found while loading: the Oct 2026 exports add `BID_BOOSTER_CATEGORY` and `BID_BOOSTER_PERC` (mapped as reported, not required), and placement/granular rows carry `KEYWORD_MATCH_TYPE_INVALID` where there is no match type (read as none). `BRAND_NAME` is the legal name (`DEL MONTE FOODS PRIVATE LIMITED`), so a brand needs an alias in `wh.brand_aliases` until there is a screen for it.
+
+The original note:
 
 Found on 2026-10-15, while the Blinkit Ads feed was built.
 - **The gap:** the seeded `auto_placement`, `auto_search_query` and `auto_granular` mappings send `AD_PROPERTY` to a dimension target `ad_property`. A canonical row has no place for that target (`ingest/canonical.py` `_HOMES`), so the first load of those reports would stop.

@@ -790,3 +790,87 @@ Left:
 - Match Type `SMART` / `NA` handling, to do together with any Overview feed (11-mapping §7).
 - Instamart's `ad_property` mapping has no place on a row; fix it before Instamart ingest (12-mapping §6).
 - Check the Analytics page with Blinkit selected in the browser.
+
+
+## BigBasket: sign in natively, run in Docker (16 Oct 2026)
+
+Docker never signs in to BigBasket. A run without a valid session hands the sign-in to the native sign-in worker (`infra/signin-worker/`, `xvfb-run`, Playwright 1.63), waits, and resumes on the session it saves (DECISIONS 2026-10-16, `rpa/signin.py`).
+
+| Piece | What is now true | Verified by |
+|---|---|---|
+| Routing | `sign_in_pool = "host"` on BigBasket; its Test logins go to the `host` queue; a misrouted one is passed on | run 294 on the sign-in worker; `test_signin_handoff.py` |
+| Handoff | No session, or a refused one: lock and browser released, one sign-in queued (shared by runs that expire together), run re-sends itself every 20 s with its heartbeat renewed, resumes once, never hands off twice | runs 296 → 297 live; unit tests |
+| Failure paths | Sign-in failed: the waiting run ends with the sign-in run's own words. Worker stopped: `SIGNIN_WORKER_OFFLINE` at once. Too slow: `SIGNIN_TIMEOUT` (15 min) | unit tests |
+| Account guard | At most 3 fresh sign-ins per login in 24 h (`SIGNIN_LIMIT`, says when the next is allowed); no wait for a person without a live view; profiles kept | runs 297, 298 live; unit tests |
+| Session touch | An expired session is signed in again ahead of the next run; with the worker stopped it turns Needs attention with both reasons | unit tests |
+| Ops | `make signin-worker-install`, `make signin-worker`, systemd user unit; Docker worker `init: true` | installed and run on the workstation |
+
+Live record, 16 Oct: native fresh sign-ins passed on the desktop (286), under `xvfb-run` (293) and on the VPS. Run 295 was flagged after 8 fresh sign-ins on one account in 75 minutes, from new profiles each time; that burst is what the daily guard now prevents. The account is resting until 17 Oct 18:36 IST.
+
+Left:
+- 17 Oct after 18:36: one Test login (fresh sign-in on the sign-in worker), then a Run now that uses the session.
+- Playwright 1.63 in the Docker image, as its own step (every portal needs a reused-session check).
+- The VPS deploy of UniQCAI itself (Docker stack plus this worker as a non-root user), following blinkit-campaign-management's SERVER.md §9.
+- Clearing a dead run's `lock:account:*` at worker start.
+- Remove the scratch `~/uniqcai-host/` (old venv and a profile) once the new worker has a session.
+
+## Formula fields in the chart builder (26 Oct 2026)
+
+Requested by the analysis team: their own values while building charts, written like Excel. Design: doc 24 §3.1.1.
+
+**Built:**
+- `analytics/formula.py`: the Excel-syntax parser and evaluator, with errors in words and the character they point at, and "Did you mean…".
+- Migration 0026, `app.formula_metrics`.
+- `/api/v1/analytics/formulas`: list, check, create, edit, archive.
+- Catalogue: formula metrics with their availability.
+- Engine: paired sums for any number of inputs, and the formula evaluated in every cell, subtotal and total. The cache key carries formula versions, and a cache entry of an older answer shape now counts as a miss.
+- Chart editor: a **Formulas** section, **New formula…**, and the formula dialog with field and function autocomplete and a live check.
+
+**Tests:**
+- 55 parser tests.
+- 10 query tests on the hand-checked world: totals from sums, NULL ≠ 0, IF and ROUND, Top N Other, simple average, cache on edit, archived, broken.
+- 14 permission tests.
+- The random-spec oracle extended to formulas.
+- Frontend: formula bar helpers, the dialog, and the editor picker.
+
+**Open:**
+- `ext` and share fields in formulas, formulas inside formulas, and derived groupings.
+- A built-in ROAS total that differs from the oracle on one rare spec (keyword breakdown + Top N + an OR filter group), found while extending the oracle (DECISIONS 2026-10-26).
+
+## Restatements: hold, tolerate, re-check (27 Oct 2026)
+
+Zepto revenue and orders keep changing for about 11–12 days after the day; spend is stable (measured on brand 2). Three fixes so a day is neither wiped by a bad re-download nor called final before it settles (DECISIONS 2026-10-27).
+
+| Piece | What is now true | Verified by |
+|---|---|---|
+| Big drops held | `restated_drop`: a changed slice below 70 % of its revenue or orders waits for an admin; the old version stays current | `test_ingest_publish.py::TestRestatedDrop` (5) |
+| Tiling tolerance | 0027 `tolerance_pct`, 0.5 % for Zepto impressions and clicks; applied on dev | `test_ingest_reconcile.py` (2 new); 42 withdrawn 12–18 Oct loads re-loaded and published |
+| Re-check | Preset `day_n_ago`; recommended daily re-check at 08:00 IST of the day window + 1 back, for reports that pull one day at a time | `test_warehouse_setup.py` (2 new), `test_schedule_resolution.py`, `api.test.ts` |
+| Settled = re-pulled | Analytics `provisional` and the Data tab's file status count a day as settled only when its current file was extracted after its window | `test_analytics_query.py`, `test_data_status.py` (1 new case) |
+| Suite | Cleanup ends a failed test's open session; it no longer hangs | full backend run |
+
+Left:
+- Run brand set-up again on each brand so its re-check schedule is created.
+- Days loaded before today were never re-pulled, so they show as provisional; a one-off re-pull of the last few weeks settles them.
+- Zepto 19 Oct `sp.campaign_performance` is missing (run 309: the report centre was still generating it when the wait ran out); re-pull it.
+- P4 "Refresh recent days" button.
+
+P6 done: Zepto's window is 12 days (0028), so the re-check pulls day 13.
+
+## B4 — Unified Ads DB, phase 3 for Instamart Ads (27 Oct 2026)
+
+The owner approved phase 3 for Instamart Ads and settled the format questions for the next platforms (DECISIONS 2026-10-27).
+
+| Piece | What is now true | Verified by |
+|---|---|---|
+| Reader | `ingest/formats/instamart.py`: CSV, header found below the filters preamble, cells kept as text; an HTML page or a non-CSV is refused | `test_ingest_instamart.py::TestTheReader` (4) |
+| Mappings | `AD_PROPERTY` → the row's ad product (ignored as a column, still in the grain: `Mapping.first_column` falls back to an ignored column); new `BID_BOOSTER_*` columns as reported; `INVALID` match type = none | `test_ingest_instamart.py::TestALoad` (5), seed guard |
+| 0029 | Headline `auto_date`; summary, city, product, placement and granular must equal its spend per day; search_query ≥ 95 % coverage; four ad types in house groups | migration tests updated (head 0029, 94 rules) |
+| Dev | Mappings activated, feed on, Delmonte alias added; 14 stored files loaded and published. 26 Oct: every report ₹62,686.40 spend, ₹2,35,125 revenue, 839 orders | `mart.ad_daily` |
+| Adapter | A date the form already shows is committed, not clicked (clicking a selected day un-selects it; run 330's summary report) | live run 338 |
+
+Left:
+- Backfill 1 Sep – 25 Oct for Delmonte, one day at a time (a portal run).
+- A screen for brand aliases; today a brand whose export carries its legal name needs a row in `wh.brand_aliases` by hand.
+- Check the Analytics page with Instamart selected in the browser.
+
