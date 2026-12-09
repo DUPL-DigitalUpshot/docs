@@ -87,7 +87,8 @@ for Admin, which is why the client demo video shows them as "Coming soon".
 
 The same three states apply to platforms, categories and report types
 wherever the catalogue appears: the connect wizard's tiles, the Run now report
-tree and the Report library filters.
+tree, the Report library filters and the Analytics platform list (a locked or hidden
+platform is left out of `GET /analytics/catalogue` for that audience).
 
 The **Brands** row also covers every brand page and the brand switcher.
 *Hidden* removes the switcher and the *This brand* group; *Locked* leaves a
@@ -104,6 +105,12 @@ greyed placeholder in the switcher's place.
 - Hiding **Unified data** for Admin keeps the brand Data tab's Status view (it follows *Data status*) but drops the admin views, the Schedules badge and the warning. The brand's admin views need both rows visible.
 - Brand users never reach `/data`, whatever the row says; *All brands* from a Data tab takes them to the brand list.
 - As with every row, this is presentation only: `GET /brands/{id}/data-status` and the files' `data_status` still answer, under RBAC.
+
+### The Toggle admin in the Activity log (added 2026-10-29)
+
+The Toggle admin sees every entry. Its own entries are shown to no one else,
+the super admin included (`GET /api/v1/audit` leaves them out for every other
+role). Agreed with Digital Upshot, DECISIONS 2026-10-29.
 
 ## The two limits, on purpose
 
@@ -128,3 +135,13 @@ greyed placeholder in the switcher's place.
 
 When you add a sidebar section, add its key to both `SECTIONS` lists, or the
 switchboard can't control it.
+
+## Share links (added 2026-12-09)
+
+**Product controls › Share links** (`/share-links`), toggle admin only, like the switchboard.
+
+- **New link**: pick a brand, tick one or more dashboards (templates included; a dashboard saved for other brands is refused), an optional name and how many days it works (default 30). The URL is shown **once**: copy it then. Only its fingerprint is kept.
+- **What the person sees** at `/s/<token>`: the brand's name and logo, a tab per dashboard, and Period and Compare. Slicers work. The brand is fixed. No downloads, no source files, no re-pulls, no sign-in. Platforms hidden for **Executive** on the switchboard drop out.
+- **Actions**: *New URL* (the old one stops at once), *Works 30 more days from today*, *Switch off* (for good). An expired or switched-off link shows "This link no longer works".
+- **Opened** counts page loads. Every create, change, new URL and switch-off is in the Activity log as `share_link.*`, visible only to the toggle admin.
+- Unlike every switch on this page, **a share link is a real grant**: whoever holds the URL reads that brand's numbers in those charts. Keep links short-lived and switch them off when done.
