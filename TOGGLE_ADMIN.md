@@ -145,3 +145,16 @@ switchboard can't control it.
 - **Actions**: *New URL* (the old one stops at once), *Works 30 more days from today*, *Switch off* (for good). An expired or switched-off link shows "This link no longer works".
 - **Opened** counts page loads. Every create, change, new URL and switch-off is in the Activity log as `share_link.*`, visible only to the toggle admin.
 - Unlike every switch on this page, **a share link is a real grant**: whoever holds the URL reads that brand's numbers in those charts. Keep links short-lived and switch them off when done.
+
+## Pull routes (added 2026-12-12)
+
+**Product controls › Pull routes** (`/pull-routes`), toggle admin only, like the switchboard. It chooses how reports are pulled: by the **robot** (RPA, signs in to the portal like a person) or through the platform's **official API** with a token. Blinkit only for now, and only **Blinkit Ads** (Brand Central): Blinkit Sales (PartnersBiz) has no API and always uses the robot.
+
+- **Blinkit default**: *Pulls with* Robot (RPA) | API, and *If the API pull fails* Use the robot | Fail loudly. Nothing set means the robot with the robot as fallback, so a deploy changes nothing.
+- **Per brand** (each Blinkit login connection with Brand Central): the same two choices, or *Default* to follow the Blinkit default.
+- **If the API pull fails**:
+  - *Use the robot*: the robot pulls the report as before, and the run's timeline shows a warning (`api_fallback`) saying why the API did not.
+  - *Fail loudly*: the report fails with `API_PULL_FAILED` and the reason (`api_failed`). It is never retried and the robot never pulls it. A run with nothing left for the robot never opens a browser. A scheduled run that fails sends the usual run-failure alert.
+- **API token**: *Set token* takes the token and the date Brand Central says it is valid until (at most 30 days ahead). It is stored encrypted and never shown again; the page shows only "Valid until …", a warning in the last 5 days, and "Expired". Blinkit keeps **one token per advertiser** for the source "Self", and a new one cancels the old: paste the same token BCM uses, never make a second one.
+- **Today the API pull itself is not built**, so every API attempt ends in the brand's failure choice, and the page says so in a banner. Choosing *Fail loudly* while the API cannot pull asks for confirmation first.
+- Every change is in the Activity log as `pull_route.*` (platform, brand, token set, token removed), visible only to the toggle admin. The token never appears in it.
