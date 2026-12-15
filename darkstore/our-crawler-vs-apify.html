@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our store-checking program compared with Apify, 15 December 2026</title>
+<style>
+  :root { color-scheme: light; --ink:#15231d; --ink2:#33433c; --muted:#5e6e67; --line:#dce3df; --page:#f4f6f5; --panel:#fff;
+          --ours:#0b7a57; --apify:#d06f10; --tint:#e6f2ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.55 "Public Sans",system-ui,sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:44px 20px 72px; }
+  h1 { font-size:32px; line-height:1.2; letter-spacing:-.02em; margin:0 0 10px; text-wrap:balance; }
+  h2 { font-size:21px; letter-spacing:-.01em; margin:56px 0 6px; }
+  h3 { font-size:17px; margin:28px 0 6px; }
+  p { margin:0 0 14px; max-width:68ch; }
+  .lede { font-size:18px; color:var(--ink2); }
+  .muted { color:var(--muted); } .small { font-size:13.5px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+  .facts { display:grid; grid-template-columns:repeat(3,1fr); margin:26px 0 0; }
+  .facts div { padding:18px 20px; } .facts div + div { border-left:1px solid var(--line); }
+  .facts b { display:block; font-size:21px; line-height:1.25; letter-spacing:-.02em; }
+  .facts span { font-size:14px; color:var(--muted); }
+  .scroll { overflow-x:auto; margin:14px 0; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; font-variant-numeric:tabular-nums; }
+  th,td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  thead th { font-size:13px; color:var(--muted); font-weight:600; }
+  tbody th { font-weight:600; }
+  tbody tr:last-child > * { border-bottom:0; }
+  .n { white-space:nowrap; }
+  .best { background:var(--tint); font-weight:600; }
+  .total > * { border-top:2px solid var(--line); font-weight:650; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 20px; font-size:14px; margin:0 0 16px; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:7px; }
+  .chart { padding:22px 22px 18px; margin:14px 0; }
+  .row { display:grid; grid-template-columns:210px 1fr; gap:16px; align-items:center; padding:9px 0; }
+  .row + .row { border-top:1px solid var(--line); }
+  .name { font-size:14.5px; font-weight:600; } .name small { display:block; font-weight:400; color:var(--muted); font-size:13px; }
+  .b { display:flex; align-items:center; gap:9px; height:21px; font-size:13.5px; white-space:nowrap; border-radius:4px; }
+  .b i { height:13px; border-radius:0 4px 4px 0; flex:none; }
+  .o { background:var(--ours); } .a { background:var(--apify); }
+  .stack { display:flex; gap:2px; height:30px; margin:4px 0 12px; }
+  .stack i { border-radius:3px; }
+  .w1 { background:var(--ours); } .w2 { background:#7fb8a3; } .w3 { background:#c3cec9; }
+  ol { margin:12px 0; padding-left:22px; max-width:68ch; } li { margin:0 0 9px; }
+  .flow { padding:20px; margin:14px 0; overflow-x:auto; } .flow svg { display:block; width:100%; min-width:720px; height:auto; font-family:inherit; }
+  .fb { fill:#fff; stroke:#9fb0a8; stroke-width:1.3; } .fb.ap { stroke:var(--apify); stroke-width:1.8; } .fb.rec { fill:var(--tint); stroke:var(--ours); }
+  .lane { fill:#f4f6f5; } .lane.rec { fill:var(--tint); stroke:var(--ours); stroke-width:1.3; }
+  .fl { fill:none; stroke:var(--muted); stroke-width:1.4; }
+  .flow text { fill:var(--ink); text-anchor:middle; } .ft { font-size:15px; font-weight:600; } .flow .fs { font-size:13px; fill:var(--muted); }
+  .flow .fn { font-size:14px; font-weight:650; text-anchor:start; } .fr { font-size:13.5px; font-weight:600; }
+  details { padding:4px 20px; margin-top:56px; } summary { cursor:pointer; font-weight:600; padding:12px 0; }
+  summary:focus-visible, a:focus-visible { outline:2px solid var(--ours); outline-offset:3px; }
+  a { color:#08644a; }
+  @media (max-width:640px) {
+    h1 { font-size:26px; } .facts { grid-template-columns:1fr; }
+    .facts div + div { border-left:0; border-top:1px solid var(--line); }
+    .row { grid-template-columns:1fr; gap:4px; } .chart { padding:16px; }
+    .scroll table { min-width:620px; }
+  }
+  @media print { body { background:#fff; } h2 { break-after:avoid; } .panel { break-inside:avoid; } }
+</style>
+</head>
+<body><main>
+
+<h1>Our store-checking program compared with Apify</h1>
+<p class="lede">Apify is a paid online service for collecting information from websites. This page explains what it offers, and
+  whether it would make our dark-store checks faster and at what cost.</p>
+<p><b>In short:</b> Apify would be useful for one task, which is checking every store in a city. The daily checks for each brand
+  should continue on our office computer.</p>
+<p class="small muted">15 December 2026. The times for our own program are measured. The times and costs for Apify are estimates, because we have not used it yet.</p>
+
+<div class="panel facts">
+  <div><b>4 hours to 25 minutes</b><span>Time to check all 90 Blinkit stores in Kolkata</span></div>
+  <div><b>38 hours to 2 hours</b><span>Time to check all 843 stores in four city areas</span></div>
+  <div><b>$40 to $95 a month</b><span>Cost of checking Kolkata every day, depending on the method</span></div>
+</div>
+
+<h2>Words used on this page</h2>
+<div class="panel scroll"><table><tbody>
+<tr><th>Crawler</th><td>Our program. It opens a shopping website as a customer would, and records the stock and price it sees.</td></tr>
+<tr><th>Browser</th><td>One open website window. With ten browsers, the program can check ten stores at the same time.</td></tr>
+<tr><th>Internet connection</th><td>The address from which a website sees us arriving. Our office has one.</td></tr>
+<tr><th>Ready-made scraper</th><td>A similar program written by someone else, which can be used for a fee on Apify.</td></tr>
+</tbody></table></div>
+
+<h2>What Apify provides</h2>
+<p>Apify provides five things. We can pay for only the ones we need.</p>
+<div class="panel scroll"><table>
+<thead><tr><th>Service</th><th>What it does</th><th>Price</th></tr></thead>
+<tbody>
+<tr><th>Computers on the internet</th><td>Our crawler can run on Apify's computers, with many copies working at the same time.</td><td>$0.20 for each GB of memory, per hour</td></tr>
+<tr><th>Internet connections</th><td>Each browser can use a different home internet connection.</td><td>$8 for each GB of data</td></tr>
+<tr><th>Ready-made scrapers</th><td>Programs by other developers, including some for Blinkit, Zepto and Instamart.</td><td>The ones we studied start from $0.10 to $4.25 for 1,000 results</td></tr>
+<tr><th>Timetable and alerts</th><td>Starts the work at a fixed time, and sends an email or Slack message if it fails.</td><td>No separate charge is listed</td></tr>
+<tr><th>Storage and downloads</th><td>Keeps the results, which can be downloaded as an Excel or CSV file.</td><td>A small charge based on use</td></tr>
+</tbody></table></div>
+<p><b>What Apify does not provide:</b> our maps of store locations, the matching of products to each brand, and our accuracy checks. This work would remain with us.</p>
+
+<h3>Monthly plans</h3>
+<div class="panel scroll"><table>
+<thead><tr><th>Plan</th><th>Monthly fee</th><th>Use included in the fee</th><th>Programs at the same time</th><th>Suitable for</th></tr></thead>
+<tbody>
+<tr><th>Free</th><td>$0</td><td>$5</td><td>5</td><td>Looking at the service</td></tr>
+<tr class="best"><th>Starter</th><td>$19</td><td>$19</td><td>32</td><td>The test, and then Kolkata every day</td></tr>
+<tr><th>Scale</th><td>$199</td><td>$199</td><td>128</td><td>All 843 stores</td></tr>
+</tbody></table></div>
+<p class="small muted">If we use more than the amount included in the fee, Apify charges for the extra use.</p>
+
+<h2>How the work is done</h2>
+<p>The steps are the same in all three methods. The difference is which computer does the work, and which internet connection it uses.</p>
+<div class="panel flow"><svg viewBox="0 0 880 460" role="img" aria-label="Flow chart. The list of stores and products follows one of three routes. Today: our office computer, one browser, our own internet connection, about 4 hours. Suggested: our office computer, 10 browsers, connections from Apify, about 25 minutes. All on Apify: about 25 minutes at a higher cost. In every route Blinkit sends its answer, we check it, and the results are saved."><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5e6e67"/></marker></defs><rect class="lane " x="10" y="104" width="270" height="246" rx="10"/><text class="fn" x="24" y="128">Today</text><rect class="fb " x="30" y="146" width="230" height="54" rx="8"/><text class="ft" x="145.0" y="169.0">Our office computer</text><text class="fs" x="145.0" y="188.0">1 browser</text><rect class="fb " x="30" y="228" width="230" height="54" rx="8"/><text class="ft" x="145.0" y="251.0">Our own internet connection</text><text class="fs" x="145.0" y="270.0">1 store at a time</text><text class="fr" x="145.0" y="310">About 4 hours</text><text class="fs" x="145.0" y="331">No additional charge</text><path class="fl" d="M145.0 84V144" marker-end="url(#ah)"/><path class="fl" d="M145.0 200V226" marker-end="url(#ah)"/><path class="fl" d="M145.0 350V372"/><rect class="lane rec" x="305" y="104" width="270" height="246" rx="10"/><text class="fn" x="319" y="128">Suggested</text><rect class="fb " x="325" y="146" width="230" height="54" rx="8"/><text class="ft" x="440.0" y="169.0">Our office computer</text><text class="fs" x="440.0" y="188.0">10 browsers</text><rect class="fb ap" x="325" y="228" width="230" height="54" rx="8"/><text class="ft" x="440.0" y="251.0">Connections from Apify</text><text class="fs" x="440.0" y="270.0">10 stores at the same time</text><text class="fr" x="440.0" y="310">About 25 minutes</text><text class="fs" x="440.0" y="331">$40 to $50 a month</text><path class="fl" d="M440.0 84V144" marker-end="url(#ah)"/><path class="fl" d="M440.0 200V226" marker-end="url(#ah)"/><path class="fl" d="M440.0 350V372"/><rect class="lane " x="600" y="104" width="270" height="246" rx="10"/><text class="fn" x="614" y="128">All on Apify</text><rect class="fb ap" x="620" y="146" width="230" height="54" rx="8"/><text class="ft" x="735.0" y="169.0">Computers from Apify</text><text class="fs" x="735.0" y="188.0">10 browsers</text><rect class="fb ap" x="620" y="228" width="230" height="54" rx="8"/><text class="ft" x="735.0" y="251.0">Connections from Apify</text><text class="fs" x="735.0" y="270.0">10 stores at the same time</text><text class="fr" x="735.0" y="310">About 25 minutes</text><text class="fs" x="735.0" y="331">$60 to $95 a month</text><path class="fl" d="M735.0 84V144" marker-end="url(#ah)"/><path class="fl" d="M735.0 200V226" marker-end="url(#ah)"/><path class="fl" d="M735.0 350V372"/><rect class="fb " x="280" y="8" width="320" height="54" rx="8"/><text class="ft" x="440.0" y="31.0">List of stores and products to check</text><text class="fs" x="440.0" y="50.0">Prepared from our own store maps</text><path class="fl" d="M440 62V84"/><path class="fl" d="M145.0 84H735.0"/><path class="fl" d="M145.0 372H735.0"/><path class="fl" d="M145.0 372V396" marker-end="url(#ah)"/><rect class="fb " x="10" y="398" width="270" height="54" rx="8"/><text class="ft" x="145.0" y="421.0">Blinkit sends its answer</text><text class="fs" x="145.0" y="440.0">Stock and price for each store</text><rect class="fb " x="305" y="398" width="270" height="54" rx="8"/><text class="ft" x="440.0" y="421.0">We check the answer</text><text class="fs" x="440.0" y="440.0">Correct store, nothing missing</text><rect class="fb " x="600" y="398" width="270" height="54" rx="8"/><text class="ft" x="735.0" y="421.0">Results are saved</text><text class="fs" x="735.0" y="440.0">Kept on our own computer</text><path class="fl" d="M280 425H303" marker-end="url(#ah)"/><path class="fl" d="M575 425H598" marker-end="url(#ah)"/></svg></div>
+<p class="small muted">The times and costs are for checking 90 Kolkata stores every day. An orange border shows a part that we would pay Apify for.</p>
+
+<h2>Comparison of speed</h2>
+<p>This chart shows the time needed to complete one round of checks. A shorter bar means the work finishes sooner.</p>
+<div class="panel chart">
+  <div class="legend"><span><i class="o"></i>Our crawler today, with 1 browser</span><span><i class="a"></i>With Apify, using 10 browsers (estimate)</span></div>
+  <div class="row"><div class="name">Every store in Kolkata<small>90 Blinkit stores</small></div><div>
+    <div class="b"><i class="o" style="width:74%"></i>4 hours</div><div class="b"><i class="a" style="width:7.7%"></i>25 minutes</div></div></div>
+  <div class="row"><div class="name">Daily check for Brand A<small>40 Blinkit stores</small></div><div>
+    <div class="b"><i class="o" style="width:46.3%"></i>2 hours 30 minutes</div><div class="b"><i class="a" style="width:5.4%"></i>15 to 20 minutes</div></div></div>
+  <div class="row"><div class="name">Daily check for Brand B<small>20 Zepto locations</small></div><div>
+    <div class="b"><i class="o" style="width:46.3%"></i>2 hours 30 minutes</div><div class="b"><i class="a" style="width:5.4%"></i>15 to 20 minutes</div></div></div>
+  <div class="row"><div class="name">Daily check for Brand B<small>24 Blinkit locations</small></div><div>
+    <div class="b"><i class="o" style="width:32.4%"></i>1 hour 45 minutes</div><div class="b"><i class="a" style="width:4.6%"></i>15 minutes</div></div></div>
+</div>
+<p>Checking all 843 stores would take our crawler about 38 hours. A day has only 24 hours, so this cannot be done daily at present. With Apify and 20 browsers, it would take about 2 hours.</p>
+
+<h2>Why our crawler takes longer</h2>
+<p>Our crawler waits for a short time after each question it sends to Blinkit. We do this on purpose, because a website may refuse a
+  visitor who asks too many questions too quickly. Each store takes about 163 seconds, and most of that time is waiting.</p>
+<div class="panel chart">
+  <div class="stack" role="img" aria-label="Of about 163 seconds for each store, 116 seconds are planned waiting, 26 seconds are spent receiving answers from Blinkit, and 21 seconds are spent opening the website and preparing for the next store">
+    <i class="w1" style="flex:116"></i><i class="w2" style="flex:26"></i><i class="w3" style="flex:21"></i></div>
+  <div class="legend" style="margin:0"><span><i class="w1"></i>Planned waiting: 116 seconds</span><span><i class="w2"></i>Receiving answers from Blinkit: 26 seconds</span><span><i class="w3"></i>Opening the website and preparing for the next store: 21 seconds</span></div>
+</div>
+<p>A more powerful computer would therefore not help much. What we need is <b>more internet connections</b>, so that several stores can be checked at
+  the same time. Our office computer has enough capacity for 20 browsers, and Apify allows us to pay for the connections alone.</p>
+
+<h2>Comparison of monthly cost</h2>
+<p>The shaded box in each row shows the method we suggest for that task.</p>
+<div class="panel scroll"><table>
+<thead><tr><th>Task, done every day</th><th>Our office computer, as today</th><th>Our office computer with Apify's connections</th><th>Our crawler on Apify's computers</th><th>Ready-made scraper</th></tr></thead>
+<tbody>
+<tr><th>All 90 Kolkata stores</th><td>No additional charge</td><td class="best">$40 to $50</td><td>$60 to $95</td><td>From $22, but not yet tested</td></tr>
+<tr><th>Brand A on Blinkit</th><td class="best">No additional charge</td><td>$45 to $60</td><td>$60 to $95</td><td>Not suitable: does not list advertisements</td></tr>
+<tr><th>Brand B on Zepto, twice a day</th><td class="best">No additional charge</td><td>$40 to $60</td><td>$70 to $120</td><td>Not suitable: does not list search position</td></tr>
+<tr><th>Brand B on Blinkit, twice a day</th><td class="best">No additional charge</td><td>$60 to $85</td><td>$80 to $125</td><td>Not suitable: does not list advertisements</td></tr>
+<tr class="total"><th>Total for all of today's work</th><td>No additional charge</td><td>$185 to $255</td><td>$270 to $435</td><td>Not suitable</td></tr>
+<tr><th>If we check all 843 stores</th><td>Takes too long</td><td class="best">$365 to $390</td><td>$575 to $810</td><td>From $210, but not yet tested</td></tr>
+</tbody></table></div>
+<p class="small muted">If one dollar is ₹90, then $50 is ₹4,500 and $390 is ₹35,100. The 843 stores include the Kolkata stores.
+  "No additional charge" does not count the electricity, internet and computer that we already pay for.</p>
+
+<h2>Other differences</h2>
+<div class="panel scroll"><table>
+<thead><tr><th>Question</th><th>Our crawler today</th><th>Apify</th><th>Better choice</th></tr></thead>
+<tbody>
+<tr><th>Does it check the correct store?</th><td>Yes. It confirms that the planned store has answered.</td><td>Yes, if our crawler runs there. A ready-made scraper may not confirm this.</td><td>Our crawler</td></tr>
+<tr><th>How much information does it collect?</th><td>Stock, price, search position, screenshots, and advertisements on Blinkit.</td><td>None of the ready-made scrapers we studied lists all of these.</td><td>Our crawler</td></tr>
+<tr><th>How reliable is it?</th><td>On Blinkit, the first 22 Kolkata stores all answered today. On Zepto, many searches still fail.</td><td>We have not tested it.</td><td>Our crawler, for Blinkit</td></tr>
+<tr><th>Can it check many more stores?</th><td>Only a limited number, because we have one internet connection.</td><td>Yes, by adding browsers and connections.</td><td>Apify</td></tr>
+<tr><th>What if our office computer stops?</th><td>The checks stop.</td><td>Work on Apify's computers continues.</td><td>Apify</td></tr>
+<tr><th>What if a shopping website changes?</th><td>We correct our crawler ourselves.</td><td>For a ready-made scraper, we must wait for its developer.</td><td>Our crawler</td></tr>
+<tr><th>Could the website refuse us?</th><td>There were no refusals in today's Kolkata check.</td><td>It is possible. We will know only after a test.</td><td>Not yet known</td></tr>
+</tbody></table></div>
+
+<h2>Ready-made scrapers we studied</h2>
+<p>These were the most suitable ones we found for each shopping app. The details come from their own pages on Apify.</p>
+<div class="panel scroll"><table>
+<thead><tr><th>App and scraper</th><th>Identifies the store</th><th>Number of units in stock</th><th>Position in search</th><th>Shows advertisements</th><th>Successful attempts</th><th>Users each month</th></tr></thead>
+<tbody>
+<tr><th>Blinkit: <a href="https://apify.com/mindcase/blinkit-scraper">Mindcase</a></th><td>Yes</td><td>Yes</td><td>Yes</td><td>Not mentioned</td><td>82%</td><td>1</td></tr>
+<tr><th>Zepto: <a href="https://apify.com/memo23/zepto-product-scraper">memo23</a></th><td>Yes</td><td>Yes</td><td>Not mentioned</td><td>Not mentioned</td><td>99%</td><td>28</td></tr>
+<tr><th>Instamart: <a href="https://apify.com/attherateai/instamart-details">AtTheRate</a></th><td>Yes</td><td>No. It only shows whether the product is in stock.</td><td>Not mentioned</td><td>Yes</td><td>100%</td><td>2</td></tr>
+</tbody></table></div>
+<p>The Instamart scraper may be helpful later, because our daily checks do not include Instamart at present.</p>
+
+<h2>What we suggest</h2>
+<p><b>Continue the daily brand checks as they are today.</b> They finish each day, and there is nothing to pay to Apify.</p>
+<p><b>For checking every store, begin with a small test</b> and then follow the steps below.</p>
+<div class="panel flow"><svg viewBox="0 0 880 276" role="img" aria-label="Flow chart. Test 5 Kolkata stores. If 95% of the answers match and there are no refusals, obtain legal approval, begin with Kolkata, then add other cities. If not, continue with the present method."><defs><marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5e6e67"/></marker></defs><rect class="fb " x="4" y="66" width="174" height="60" rx="8"/><text class="ft" x="91.0" y="92.0">Test 5 Kolkata stores</text><text class="fs" x="91.0" y="111.0">Compare with our results</text><path class="fb" d="M335 14L460 96L335 178L210 96Z"/><text class="ft" x="335" y="82">Do 95% of the</text><text class="ft" x="335" y="101">answers match, with</text><text class="ft" x="335" y="120">no refusals?</text><rect class="fb " x="512" y="66" width="166" height="60" rx="8"/><text class="ft" x="595.0" y="92.0">Legal approval</text><text class="fs" x="595.0" y="111.0">Website terms reviewed</text><rect class="fb rec" x="708" y="66" width="164" height="60" rx="8"/><text class="ft" x="790.0" y="92.0">Begin with Kolkata</text><text class="fs" x="790.0" y="111.0">Then add other cities</text><rect class="fb " x="205" y="214" width="260" height="54" rx="8"/><text class="ft" x="335.0" y="237.0">Continue with today's method</text><text class="fs" x="335.0" y="256.0">No payment to Apify</text><path class="fl" d="M178 96H208" marker-end="url(#ah2)"/><path class="fl" d="M460 96H510" marker-end="url(#ah2)"/><path class="fl" d="M678 96H706" marker-end="url(#ah2)"/><path class="fl" d="M335 178V212" marker-end="url(#ah2)"/><text class="fr" x="484" y="87">Yes</text><text class="fr" x="354" y="200">No</text></svg></div>
+<p>The test would try two methods: our crawler using Apify's connections, and the Mindcase scraper. We would compare both with the stock and prices
+  that our own crawler records in the same hour. The $19 Starter plan should cover the cost.</p>
+
+<h3>Why the test is in Kolkata</h3>
+<p>Our daily check of every Kolkata store began on 15 December, so we already have real results to compare with. Kolkata is also the smallest of
+  four city areas. Mumbai should come next, because checking only 10 stores there gives the least accurate picture.</p>
+
+<details class="panel">
+<summary>How we calculated these figures</summary>
+<div class="small">
+<p><b>What we measured.</b> In Kolkata, we timed 22 stores on 15 December, with 83 products in each. One store was completed about every 163 seconds. The daily check times come from our records of 13 and 14 December. The amount of data, 1.8 MB for each store, was measured from one Kolkata store.</p>
+<p><b>How we estimated the speed.</b> We allowed 150 seconds for each Kolkata store and divided the stores among 10 browsers, or 20 browsers for 843 stores. For the daily checks, we used the same time for each location as today. Work on Apify's computers may be slower than this, because a small computer there has limited processing power.</p>
+<p><b>How we estimated the cost.</b> We used 30 days at Starter plan prices, 1 to 2 GB of memory for each browser, and 3 to 5 MB of data each time a website is opened. For the daily checks, we assumed that product pictures are not downloaded. If they are, the cost could be several times higher.</p>
+<p><b>Cost of the ready-made scraper.</b> We counted one result for each product in each store, at Mindcase's lowest listed price of $0.10 for 1,000 results. The actual price may be higher.</p>
+<p><b>What we still need to confirm.</b> Apify's documents do not say how many internet connections it has in India. The Zepto and Instamart scrapers listed above say that they use Indian connections.</p>
+<p><b>What is not included.</b> The cost of preparing store maps, because we do this only occasionally.</p>
+<p><b>Where the Apify information comes from.</b> Apify's own pages on <a href="https://apify.com/pricing">prices</a>, <a href="https://docs.apify.com/actors/running/usage-and-resources">computers</a>, <a href="https://docs.apify.com/proxy">internet connections</a>, <a href="https://docs.apify.com/actors/running/schedules">timetables</a>, <a href="https://docs.apify.com/storage">storage</a> and <a href="https://docs.apify.com/actors/store">ready-made scrapers</a>, read on 15 December 2026.</p>
+</div>
+</details>
+
+</main></body></html>
