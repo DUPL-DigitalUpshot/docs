@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apify monthly cost calculator</title>
+<style>
+  :root { color-scheme:light; --ink:#15231d; --ink2:#33433c; --muted:#5e6e67; --line:#dce3df; --field:#a9b8b1; --page:#f4f6f5; --panel:#fff; --ours:#0b7a57; --tint:#e6f2ed; --warn:#8a4b00; --warnbg:#fdf3e4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.55 "Public Sans",system-ui,sans-serif; }
+  main { max-width:1120px; margin:0 auto; padding:40px 20px 72px; }
+  h1 { font-size:31px; line-height:1.2; letter-spacing:-.02em; margin:0 0 8px; }
+  h2 { font-size:19px; margin:0 0 4px; } h3 { font-size:15px; margin:0; }
+  p { margin:0 0 12px; text-wrap:pretty; } .lede { color:var(--ink2); font-size:17px; max-width:760px; }
+  .muted { color:var(--muted); } .small { font-size:13.5px; }
+  .cols { display:grid; grid-template-columns:minmax(0,1fr) 350px; gap:24px; align-items:start; margin-top:24px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:20px; margin:0 0 18px; }
+  .side { position:sticky; top:16px; }
+  label, legend { font-size:14px; font-weight:600; } fieldset { border:0; padding:0; margin:0; min-width:0; } legend { padding:0; margin-bottom:6px; }
+  input[type=text],input[type=number],input[type=search],select { font:inherit; font-size:15px; color:var(--ink); background:#fff; border:1px solid var(--field); border-radius:7px; padding:8px 10px; width:100%; min-height:40px; }
+  input[type=checkbox],input[type=radio] { accent-color:var(--ours); width:17px; height:17px; margin:0; flex:none; }
+  button { font:inherit; font-size:14px; font-weight:600; color:#08644a; background:#fff; border:1px solid var(--field); border-radius:7px; padding:8px 13px; min-height:40px; cursor:pointer; }
+  button:hover { background:var(--tint); } button.plain { border-color:transparent; background:none; padding:8px; }
+  button.main { background:var(--ours); border-color:var(--ours); color:#fff; } button.main:hover { background:#08644a; }
+  :focus-visible { outline:2px solid var(--ours); outline-offset:2px; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 16px; } .grid label { display:block; margin-bottom:5px; }
+  .grid > div { display:flex; flex-direction:column; justify-content:flex-end; }
+  .checks { display:flex; flex-wrap:wrap; gap:8px 20px; } .checks label, .radio { display:flex; gap:9px; align-items:center; font-weight:400; font-size:15px; }
+  .brandhead { display:flex; gap:12px; align-items:flex-end; margin-bottom:16px; } .brandhead > div { flex:1; } .brandhead label { display:block; margin-bottom:5px; }
+  .block { margin-top:18px; }
+  details.pick { border:1px solid var(--line); border-radius:8px; margin-top:8px; } details.pick summary { padding:10px 14px; cursor:pointer; font-size:15px; font-weight:600; }
+  .pickin { padding:4px 14px 14px; } .list { display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:0 14px; max-height:270px; overflow-y:auto; margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
+  .list label { display:flex; gap:9px; align-items:center; font-weight:400; font-size:14.5px; padding:5px 0; } .list span { color:var(--muted); margin-left:auto; padding-right:10px; font-variant-numeric:tabular-nums; }
+  .scroll { overflow:auto; max-height:404px; border:1px solid var(--line); border-radius:8px; margin-top:12px; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; font-variant-numeric:tabular-nums; } th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  thead th { font-size:13px; color:var(--muted); font-weight:600; position:sticky; top:0; background:#fff; z-index:1; } tbody tr:last-child > * { border-bottom:0; } .r { text-align:right; white-space:nowrap; }
+  td input[type=number] { width:84px; min-height:34px; padding:4px 8px; }
+  .radio { align-items:flex-start; padding:10px 0; } .radio + .radio { border-top:1px solid var(--line); } .radio input { margin-top:3px; } .radio b { display:block; font-size:15px; } .radio small { color:var(--muted); font-size:13.5px; line-height:1.45; display:block; }
+  .big { font-size:31px; font-weight:700; letter-spacing:-.02em; line-height:1.2; margin:4px 0 2px; } .sub { font-size:16px; color:var(--ink2); margin:0 0 16px; }
+  dl { margin:0; font-size:14.5px; } dl div { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-top:1px solid var(--line); } dt { color:var(--muted); } dd { margin:0; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+  .note { background:var(--warnbg); color:var(--warn); border-radius:8px; padding:10px 12px; font-size:14px; margin:12px 0 0; } .note:empty { display:none; }
+  .how dt { color:var(--ink); font-weight:600; } .how div { display:grid; grid-template-columns:200px 1fr; gap:4px 24px; padding:11px 0; } .how dd { text-align:left; font-weight:400; color:var(--ink2); }
+  details.panel > summary { cursor:pointer; font-weight:600; } a { color:#08644a; }
+  @media (max-width:900px) { .cols { grid-template-columns:minmax(0,1fr); } .side { position:static; order:-1; } }
+  @media (max-width:600px) { th,td { padding:8px; } td input[type=number] { width:62px; } thead .r { white-space:normal; } .grid { grid-template-columns:1fr; } h1 { font-size:26px; } .how div { grid-template-columns:1fr; } .panel { padding:16px; } }
+  @media print { .btns, details.pick { display:none; } .side { position:static; } .scroll { max-height:none; } }
+</style>
+</head>
+<body><main>
+<h1>Apify monthly cost calculator</h1>
+<p class="lede">Choose your brands, the cities where they are sold and the number of products. The calculator estimates how much you would pay Apify each month to check the stores. All amounts are estimates. <a href="our-crawler-vs-apify.html">Read the full comparison</a>.</p>
+<div class="btns"><span class="small muted">Begin with an example:</span><span class="btns" id="examples"></span></div>
+
+<div class="cols">
+<div>
+  <div id="brands"></div>
+  <p><button type="button" id="add">Add another brand</button></p>
+
+  <section class="panel">
+    <h2>How often to check</h2>
+    <div class="grid" style="margin-top:12px">
+      <div><label for="times">Checks each day</label><input type="number" id="times" min="1" max="24"></div>
+      <div><label for="days">Days in a month</label><input type="number" id="days" min="1" max="31"></div>
+      <div><label for="browsers">Stores checked at the same time</label><input type="number" id="browsers" min="1" max="128"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <fieldset><legend><h2>How the work is done</h2></legend>
+      <label class="radio"><input type="radio" name="method" value="office"><span><b>Our office computer with Apify's connections (suggested)</b><small>We pay Apify only for internet connections.</small></span></label>
+      <label class="radio"><input type="radio" name="method" value="apify"><span><b>Our program on Apify's computers</b><small>We pay for connections and for computers. The work continues if our office computer stops.</small></span></label>
+      <label class="radio"><input type="radio" name="method" value="ready"><span><b>A ready-made program from another developer</b><small>We pay for each result, at the lowest listed price. We have not tested these programs.</small></span></label>
+    </fieldset>
+  </section>
+</div>
+
+<aside class="side">
+  <section class="panel" aria-live="polite">
+    <h2>Estimated payment to Apify</h2>
+    <div class="big" id="inr"></div><p class="sub" id="usd"></p>
+    <dl id="facts"></dl>
+    <div class="note" id="note"></div>
+    <div style="margin-top:16px"><label for="rate">Rupees for one US dollar</label><input type="number" id="rate" min="1" step="0.1" style="margin-top:5px"></div>
+  </section>
+  <section class="panel" id="sharebox"><h2>Share of each brand</h2><table><tbody id="share"></tbody></table></section>
+</aside>
+</div>
+
+<details class="panel">
+<summary>How the amount is calculated</summary>
+<dl class="how" style="margin-top:12px">
+<div><dt>Number of checks</dt><dd>Stores × products × checks each day × days in the month.</dd></div>
+<div><dt>Data used</dt><dd>Blinkit uses about 0.022 MB for each product, measured in one Kolkata store. Zepto uses about 0.05 MB, estimated from our daily checks. The higher estimate adds the data needed to open the website.</dd></div>
+<div><dt>Price of connections</dt><dd>$8.00 for each GB on the Starter plan, $7.50 on Scale and $7.00 on Business. When our office computer is used, Apify also charges $0.18 to $0.20 for each GB of data transfer.</dd></div>
+<div><dt>Price of computers</dt><dd>$0.20 for each GB of memory per hour on Starter, $0.16 on Scale and $0.13 on Business. We allow 1 to 2 GB for each store being checked.</dd></div>
+<div><dt>Ready-made programs</dt><dd>For 1,000 results: $0.10 for Blinkit (Mindcase), $0.96 for Zepto (memo23) and $4.25 for Instamart (AtTheRate). These are starting prices, so the real price may be higher.</dd></div>
+<div><dt>Monthly plan</dt><dd>The plan fee already includes the same amount of use. You pay the fee or the value of your use, whichever is higher. Apify limits use to $100 a month on Starter, $1,000 on Scale and $5,000 on Business. The calculator chooses the lowest-cost plan that fits.</dd></div>
+<div><dt>Number of stores</dt><dd>From our own store maps, made in November and December 2026. A store that lies between two cities is counted in only one. Delhi NCR includes Gurugram, Noida, Ghaziabad and Faridabad. Some maps of large cities are not complete, so the real number may be higher. Our Kolkata map has 115 Blinkit stores because it includes nearby towns, while our daily Kolkata check covers 90.</dd></div>
+<div><dt>Less certain figures</dt><dd>Blinkit is the only app where we have timed a full store check. Zepto figures are approximate. We have no measurement for Instamart, so it uses the Zepto figures.</dd></div>
+<div><dt>Not included</dt><dd>Tax, bank charges for currency conversion, product pictures, and repeated attempts when a website does not answer.</dd></div>
+<div><dt>Source of prices</dt><dd><a href="https://apify.com/pricing">Apify's price page</a> and its <a href="https://docs.apify.com/account/subscriptions">page on plans</a>, read on 15 December 2026.</dd></div>
+</dl>
+</details>
+</main>
+<script>
+const CITIES={"Agra":[16,6,2],"Ahmedabad":[29,21,11],"Ahmednagar":[2,0,0],"Ajmer":[5,1,2],"Akola":[1,0,0],"Aligarh":[7,3,3],"Ambala":[6,2,2],"Amravati":[3,0,1],"Amritsar":[16,6,2],"Anand":[5,2,0],"Asansol":[6,2,0],"Aurangabad":[9,3,4],"Ballari":[2,0,0],"Bareilly":[7,4,1],"Bathinda":[4,2,0],"Belagavi":[2,2,2],"Bengaluru":[199,153,179],"Bhagalpur":[5,0,0],"Bhavnagar":[2,0,0],"Bhopal":[26,2,8],"Bhubaneswar":[11,1,10],"Bikaner":[3,0,1],"Bilaspur":[6,0,1],"Chandigarh":[57,17,20],"Chennai":[73,85,89],"Coimbatore":[17,11,16],"Cuttack":[16,3,9],"Davanagere":[2,2,1],"Dehradun":[26,8,5],"Delhi NCR":[409,239,169],"Dhanbad":[5,2,0],"Durg":[6,1,1],"Durgapur":[3,1,0],"Gandhinagar":[31,12,9],"Gaya":[6,0,0],"Goa":[17,0,26],"Gorakhpur":[11,4,3],"Guntur":[3,2,7],"Guwahati":[29,0,8],"Gwalior":[7,0,4],"Haridwar":[10,3,0],"Hubballi":[5,4,2],"Hyderabad":[122,105,111],"Indore":[25,10,9],"Jabalpur":[8,3,0],"Jaipur":[49,25,16],"Jalandhar":[15,8,2],"Jalgaon":[2,0,0],"Jammu":[15,3,0],"Jamnagar":[3,0,0],"Jamshedpur":[15,2,3],"Jhansi":[6,4,0],"Jodhpur":[9,5,1],"Kakinada":[4,0,3],"Kalaburagi":[4,0,0],"Kannur":[1,0,1],"Kanpur":[24,8,4],"Karimnagar":[1,3,2],"Karnal":[3,2,0],"Khammam":[1,0,3],"Kochi":[20,9,31],"Kolhapur":[5,2,2],"Kolkata":[115,50,53],"Kollam":[2,0,4],"Kota":[6,4,3],"Kozhikode":[5,1,7],"Latur":[1,0,1],"Lucknow":[60,35,18],"Ludhiana":[17,9,6],"Madurai":[5,3,6],"Mangaluru":[6,0,7],"Mathura":[7,3,1],"Meerut":[11,7,4],"Moradabad":[7,1,2],"Mumbai":[184,80,114],"Muzaffarpur":[5,0,1],"Mysuru":[6,7,9],"Nagpur":[21,9,8],"Nanded":[3,0,0],"Nashik":[10,8,5],"Nellore":[3,1,3],"Nizamabad":[1,0,0],"Panipat":[6,3,0],"Patiala":[6,3,3],"Patna":[34,3,10],"Prayagraj":[14,8,3],"Puducherry":[2,2,5],"Pune":[94,48,59],"Raipur":[15,2,4],"Rajahmundry":[3,0,2],"Rajkot":[8,3,4],"Ranchi":[26,0,4],"Rourkela":[4,0,0],"Saharanpur":[3,1,1],"Salem":[3,1,3],"Sambalpur":[2,0,0],"Sangli":[3,0,0],"Satara":[1,0,0],"Shillong":[0,0,1],"Shimla":[1,0,0],"Shivamogga":[2,0,2],"Siliguri":[13,0,4],"Solapur":[3,1,0],"Sonipat":[9,5,0],"Srinagar":[5,0,0],"Surat":[19,15,10],"Thiruvananthapuram":[11,1,19],"Thrissur":[3,0,10],"Tiruchirappalli":[6,0,4],"Tirupati":[5,2,3],"Tiruppur":[2,2,2],"Tumakuru":[2,2,1],"Udaipur":[8,4,3],"Ujjain":[3,2,2],"Vadodara":[19,12,7],"Varanasi":[19,4,9],"Vellore":[3,2,3],"Vijayawada":[11,6,9],"Visakhapatnam":[17,1,14],"Warangal":[3,3,4]};
+const APPS=[["Blinkit",{mb:.0217,base:9,per:1.7,load:0,ready:.10}],["Zepto",{mb:.05,base:10,per:16,load:1,ready:.96}],["Instamart",{mb:.05,base:10,per:16,load:1,ready:4.25}]];
+const PLANS=[{n:"Starter",fee:19,cap:100,gb:8,ext:.20,cu:.20,ram:64},{n:"Scale",fee:199,cap:1000,gb:7.5,ext:.19,cu:.16,ram:256},{n:"Business",fee:999,cap:5000,gb:7,ext:.18,cu:.13,ram:512}];
+const METRO=["Delhi NCR","Mumbai","Bengaluru","Kolkata","Pune","Hyderabad","Chennai"];
+const brand=(name,products,apps,cities,fix)=>({name,products,apps,cities:[...cities],share:100,fix:fix||{}});
+const EX={"Brand A in Kolkata":()=>[brand("Brand A",83,[0],["Kolkata"],{"Kolkata|0":90})],"Brand A in 7 cities":()=>[brand("Brand A",83,[0],METRO)],"Brand B in 7 cities":()=>[brand("Brand B",28,[0,1],["Nagpur","Pune","Raipur","Bhubaneswar","Jabalpur","Amravati","Durg"])],"Both brands":()=>[brand("Brand A",83,[0],METRO),brand("Brand B",28,[0,1],["Nagpur","Pune","Raipur","Bhubaneswar","Jabalpur","Amravati","Durg"])]};
+const KEY="apify-cost-1", $=id=>document.getElementById(id);
+const base=b=>({times:1,days:30,browsers:10,method:"office",rate:90,brands:b});
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.brands) S=base(EX[Object.keys(EX)[0]]());
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith("on")?e.addEventListener(x.slice(2),a[x]):x in e&&x!=="list"?e[x]=a[x]:e.setAttribute(x,a[x]);e.append(...k);return e};
+const num=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number(v)||0));
+const stores=(b,c,a)=>b.fix[c+"|"+a]??(CITIES[c]?CITIES[c][a]:0);
+const checked=(b,c,a)=>Math.ceil(stores(b,c,a)*num(b.share,0,100)/100);
+const usd=v=>"$"+Math.round(v).toLocaleString("en-IN"), inr=v=>{const x=v*S.rate;return"₹"+(x<1000?Math.round(x/10)*10:Math.round(x/50)*50).toLocaleString("en-IN")};
+
+function work(b,c,a,hi){const n=checked(b,c,a),p=num(b.products,0,1e5),m=APPS[a][1];
+  return{n,results:n*p,gb:n*(p*m.mb+m.load*(hi?5:3))/1000,sec:n&&p?n*(m.base+m.per*p):0}}
+function month(hi){const t={n:0,results:0,gb:0,sec:0},runs=num(S.times,1,24)*num(S.days,1,31);
+  for(const b of S.brands){const used=new Set;for(const c of b.cities)for(const a of b.apps){const w=work(b,c,a,hi);for(const k in t)t[k]+=w[k];if(w.sec&&a===0)used.add(a)}
+    if(hi)t.gb+=used.size*num(S.browsers,1,128)*5/1000}
+  return{...t,round:t.sec,gb:t.gb*runs,sec:t.sec*runs,results:t.results*runs}}
+function ready(){const runs=num(S.times,1,24)*num(S.days,1,31);let u=0;for(const b of S.brands)for(const c of b.cities)for(const a of b.apps)u+=work(b,c,a).results*runs/1000*APPS[a][1].ready;return u}
+function use(p,m,hi){if(S.method==="ready")return ready();return S.method==="office"?m.gb*(p.gb+p.ext):m.gb*p.gb+m.sec/3600*(hi?2:1)*p.cu}
+function result(){const lo=month(0),hi=month(1);if(!hi.results)return{lo,hi,none:1};
+  let best;for(const p of PLANS){const u=use(p,hi,1);if(u>p.cap)continue;if(S.method==="apify"&&num(S.browsers,1,128)*2>p.ram)continue;const bill=Math.max(p.fee,u);if(!best||bill<best.high)best={p,high:bill,low:Math.max(p.fee,use(p,lo,0)),uhi:u,ulo:use(p,lo,0)}}
+  return{lo,hi,...best,over:!best}}
+const span=(a,b,f)=>f(a)===f(b)?f(a):f(a)+" to "+f(b);
+const time=s=>{const m=Math.max(1,Math.round(s/60));if(m<60)return m+(m===1?" minute":" minutes");const h=Math.floor(m/60),r=Math.round(m%60/5)*5;return h+(h===1?" hour":" hours")+(r&&r<60?" "+r+" minutes":"")};
+function weight(b,c,a){const w=work(b,c,a,1);return S.method==="ready"?w.results*APPS[a][1].ready:S.method==="office"?w.gb*8.2:w.gb*8+w.sec/3600*.4}
+
+function calc(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  const r=result(),n=r.hi.n,ready=S.method==="ready";let notes=[];
+  const F=$("facts");F.replaceChildren();const f=(a,b)=>F.append(el("div",{},el("dt",{},a),el("dd",{},b)));
+  if(r.none){$("inr").textContent="₹0";$("usd").textContent="Choose at least one city, one app and one product."}
+  else if(r.over){$("inr").textContent="Custom price";$("usd").textContent="This is above $5,000 a month, so Apify must give you a price."}
+  else{$("inr").textContent=(ready?"From ":"")+span(r.low,r.high,inr);$("usd").textContent=(ready?"From ":"")+span(r.low,r.high,usd)+" each month";
+    f("Suggested plan",r.p.n+", "+usd(r.p.fee)+" a month");f("Value of your use",span(r.ulo,r.uhi,usd))}
+  f("Stores in each check",n.toLocaleString("en-IN"));
+  if(!r.none){f("Product checks each month",r.hi.results.toLocaleString("en-IN"));
+    if(!ready){const t=r.hi.round/Math.min(num(S.browsers,1,128),Math.max(1,n));f("Data each month",span(r.lo.gb,r.hi.gb,v=>v<10?v.toFixed(1):String(Math.round(v)))+" GB");f("Time for one check","About "+time(t));
+      if(t*num(S.times,1,24)>86400)notes.push("The checks would need more than 24 hours each day. Increase the number of stores checked at the same time.")}
+    if(!r.over){if(r.p.n!=="Starter"&&r.uhi<r.p.fee)notes.push("Your use may go above $100, which is the most that the Starter plan allows. The "+r.p.n+" plan is therefore needed, and its full fee is payable.");
+      if(r.p.n==="Starter"&&r.uhi<19)notes.push("Your use is less than the Starter fee, so you would pay the full fee of $19.")}
+    if(S.method==="office"&&num(S.browsers,1,128)>20)notes.push("Our office computer is suitable for about 20 stores at the same time.");
+    if(S.brands.some(b=>b.cities.length&&(b.apps.includes(1)||b.apps.includes(2)))&&!ready)notes.push("Zepto and Instamart figures are approximate, because we have not timed full store checks there.")}
+  $("note").replaceChildren(...notes.map((t,i)=>el("div",{style:i?"margin-top:8px":""},t)));
+  let total=0;const W=S.brands.map(b=>{let s=0;for(const c of b.cities)for(const a of b.apps)s+=weight(b,c,a);total+=s;return s});const high=r.high||0;
+  $("sharebox").hidden=S.brands.length<2||!high;
+  $("share").replaceChildren(...S.brands.map((b,i)=>el("tr",{},el("td",{},b.name||"Brand "+(i+1)),el("td",{className:"r"},"Up to "+inr(total?high*W[i]/total:0)))));
+  document.querySelectorAll("[data-cost]").forEach(d=>{const[i,c]=d.dataset.cost.split("|"),b=S.brands[i];let s=0;for(const a of b.apps)s+=weight(b,c,a);d.textContent=high?inr(total?high*s/total:0):"–"});
+  document.querySelectorAll("[data-sum]").forEach(d=>{const b=S.brands[d.dataset.sum];let s=0;for(const c of b.cities)for(const a of b.apps)s+=stores(b,c,a);d.textContent=b.cities.length?b.cities.length+(b.cities.length===1?" city, ":" cities, ")+s.toLocaleString("en-IN")+" stores":"No city chosen"});
+}
+function field(label,id,input){return el("div",{},el("label",{htmlFor:id},label),Object.assign(input,{id}))}
+function card(b,i){
+  const p=el("section",{className:"panel"}),tbl=el("div"),list=el("div",{className:"list"}),q=el("input",{type:"search",placeholder:"Type a city name"});q.setAttribute("aria-label","Find a city");
+  const total=c=>b.apps.reduce((s,a)=>s+CITIES[c][a],0);
+  const drawList=()=>{const s=q.value.trim().toLowerCase();list.replaceChildren(...Object.keys(CITIES).filter(c=>c.toLowerCase().includes(s)).sort((x,y)=>total(y)-total(x)||x.localeCompare(y)).map(c=>el("label",{},el("input",{type:"checkbox",checked:b.cities.includes(c),onchange:e=>{b.cities=e.target.checked?[...b.cities,c]:b.cities.filter(x=>x!==c);drawTable();calc()}}),c,el("span",{},String(total(c))))));if(!list.children.length)list.append(el("p",{className:"small muted"},"No city with this name is in our store maps."))};
+  const drawTable=()=>{tbl.replaceChildren();if(!b.cities.length||!b.apps.length)return;const rows=[...b.cities].sort((x,y)=>total(y)-total(x));
+    tbl.append(el("div",{className:"scroll"},el("table",{},el("thead",{},el("tr",{},el("th",{},"City"),...b.apps.map(a=>el("th",{},APPS[a][0]+" stores")),el("th",{className:"r"},"Monthly cost, up to"))),
+      el("tbody",{},...rows.map(c=>{const d=el("td",{className:"r"});d.dataset.cost=i+"|"+c;return el("tr",{},el("td",{},c),...b.apps.map(a=>{const x=el("input",{type:"number",min:0,value:stores(b,c,a),oninput:e=>{b.fix[c+"|"+a]=Math.round(num(e.target.value,0,5000));calc()}});x.setAttribute("aria-label",APPS[a][0]+" stores in "+c);return el("td",{},x)}),d)})))),
+      el("p",{className:"small muted",style:"margin:8px 0 0"},"You can change the number of stores if you have a newer figure."))};
+  const setC=l=>{b.cities=l;drawList();drawTable();calc()};
+  const nm=el("input",{type:"text",value:b.name,oninput:e=>{b.name=e.target.value;calc()}});
+  p.append(el("div",{className:"brandhead"},field("Brand name","n"+i,nm),...(S.brands.length>1?[el("button",{type:"button",className:"plain",onclick:()=>{S.brands.splice(i,1);draw()}},"Remove")]:[])),
+    el("fieldset",{},el("legend",{},"Apps where the brand is sold"),el("div",{className:"checks"},...APPS.map(([n],a)=>el("label",{},el("input",{type:"checkbox",checked:b.apps.includes(a),onchange:e=>{b.apps=e.target.checked?[...b.apps,a].sort():b.apps.filter(x=>x!==a);drawList();drawTable();calc()}}),n)))),
+    el("div",{className:"grid block",style:"grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"},
+      field("Number of products to check","p"+i,el("input",{type:"number",min:0,value:b.products,oninput:e=>{b.products=e.target.value;calc()}})),
+      field("Percentage of stores to check","s"+i,el("input",{type:"number",min:0,max:100,value:b.share,oninput:e=>{b.share=e.target.value;calc()}}))),
+    el("p",{className:"small muted",style:"margin:8px 0 0"},"Include competitor products if you want to check them too. Keep 100 to find the stores where the brand is missing. Enter a lower number if you want to check only some of the stores."));
+  const sum=el("span",{className:"muted",style:"font-weight:400"});sum.dataset.sum=i;
+  const d=el("details",{className:"pick",open:!b.cities.length},el("summary",{},"Choose cities: ",sum),el("div",{className:"pickin"},el("div",{className:"btns",style:"margin-bottom:10px"},el("button",{type:"button",onclick:()=>setC([...METRO])},"7 largest cities"),el("button",{type:"button",onclick:()=>setC(Object.keys(CITIES).filter(c=>total(c)))},"All cities in India we have mapped"),el("button",{type:"button",className:"plain",onclick:()=>setC([])},"Clear")),q,list));
+  q.addEventListener("input",drawList);p.append(el("div",{className:"block"},el("h3",{},"Cities where the brand is available"),d,tbl));drawList();drawTable();return p}
+function draw(){$("brands").replaceChildren(...S.brands.map(card));for(const k of["times","days","browsers","rate"])$(k).value=S[k];document.querySelectorAll("[name=method]").forEach(r=>r.checked=r.value===S.method);calc()}
+for(const k of["times","days","browsers","rate"])$(k).addEventListener("input",e=>{S[k]=k==="rate"?(Number(e.target.value)||0):num(e.target.value,1,k==="times"?24:k==="days"?31:128);calc()});
+document.querySelectorAll("[name=method]").forEach(r=>r.addEventListener("change",e=>{S.method=e.target.value;calc()}));
+$("add").addEventListener("click",()=>{S.brands.push(brand("New brand",30,[0],[]));draw();const n=$("n"+(S.brands.length-1));n.focus();n.select()});
+for(const k in EX)$("examples").append(el("button",{type:"button",onclick:()=>{S=base(EX[k]());draw()}},k));
+draw();
+</script>
+</body></html>
