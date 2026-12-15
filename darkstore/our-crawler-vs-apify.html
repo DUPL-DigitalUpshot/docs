@@ -75,7 +75,7 @@
 <p class="lede">Apify is a paid online service for collecting information from websites. This page explains what it offers, and
   whether it would make our dark-store checks faster and at what cost.</p>
 <p><b>In short:</b> Apify would be useful for one task, which is checking every store in a city. The daily checks for each brand
-  should continue on our office computer.</p>
+  should continue on our office computer. Apify could also make new store maps faster, but our office can do that work without paying Apify.</p>
 <p class="small muted">15 December 2026. The times for our own program are measured. The times and costs for Apify are estimates, because we have not used it yet.</p>
 
 <div class="panel facts">
@@ -163,6 +163,19 @@
 <p class="small muted">If one dollar is ₹90, then $50 is ₹4,500 and $390 is ₹35,100. The 843 stores include the Kolkata stores.
   "No additional charge" does not count the electricity, internet and computer that we already pay for.</p>
 
+<h2>Making new store maps for all of India</h2>
+<p>A store map shows which dark store serves each part of a city. To make one, our crawler asks the shopping app which store would deliver to
+  each of many places in the city. We have mapped about 120 cities on Blinkit, Zepto and Instamart. About half of these maps did not pass all our checks, so they should be made again.</p>
+<div class="panel scroll"><table>
+<thead><tr><th>Work to be done</th><th>Time from our office connection</th><th>Time with Apify's connections (estimate)</th><th>Payment to Apify each time (estimate)</th></tr></thead>
+<tbody>
+<tr><th>Make only the incomplete maps again</th><td class="best">About 2 days, with no additional charge</td><td>About 5 to 7 hours</td><td>$20 to $45</td></tr>
+<tr><th>Make every map again</th><td>About 4 days now, or about 3 days after the Kolkata trial ends on 28 December</td><td>About 8 to 10 hours</td><td>$30 to $70</td></tr>
+</tbody></table></div>
+<p><b>Why it takes days from our office.</b> Late at night, Blinkit and Zepto often show a different store for the same address, so we map them only between 6 in the morning and midnight.
+  The work also waits while our daily checks are running.</p>
+<p><b>What we suggest.</b> Make only the incomplete maps again, from our office. Apify would be worth paying for if we needed new maps of all of India often. It would first need legal approval and a small test in one city.</p>
+
 <p>To calculate the cost for your own choice of brands and cities, use the <a href="https://dupl-digitalupshot.github.io/docs/darkstore/apify-cost-calculator.html">monthly cost calculator</a>.</p>
 
 <h2>Other differences</h2>
@@ -175,7 +188,7 @@
 <tr><th>Can it check many more stores?</th><td>Only a limited number, because we have one internet connection.</td><td>Yes, by adding browsers and connections.</td><td>Apify</td></tr>
 <tr><th>What if our office computer stops?</th><td>The checks stop.</td><td>Work on Apify's computers continues.</td><td>Apify</td></tr>
 <tr><th>What if a shopping website changes?</th><td>We correct our crawler ourselves.</td><td>For a ready-made scraper, we must wait for its developer.</td><td>Our crawler</td></tr>
-<tr><th>Could the website refuse us?</th><td>There were no refusals in today's Kolkata check.</td><td>It is possible. We will know only after a test.</td><td>Not yet known</td></tr>
+<tr><th>Could the website refuse us?</th><td>Blinkit did not refuse us in today's Kolkata check. Instamart refused some requests when we made store maps with 3 browsers.</td><td>It is possible. We will know only after a test.</td><td>Not yet known</td></tr>
 </tbody></table></div>
 
 <h2>Ready-made scrapers we studied</h2>
@@ -208,7 +221,9 @@
 <div><dt>How we estimated the cost</dt><dd>We used 30 days at Starter plan prices, 1 to 2 GB of memory for each browser, and 3 to 5 MB of data each time a website is opened. For the daily checks, we assumed that product pictures are not downloaded. If they are, the cost could be several times higher.</dd></div>
 <div><dt>Cost of the ready-made scraper</dt><dd>We counted one result for each product in each store, at Mindcase's lowest listed price of $0.10 for 1,000 results. The actual price may be higher.</dd></div>
 <div><dt>What we still need to confirm</dt><dd>Apify's documents do not say how many internet connections it has in India. The Zepto and Instamart scrapers listed above say that they use Indian connections.</dd></div>
-<div><dt>What is not included</dt><dd>The cost of preparing store maps, because we do this only occasionally.</dd></div>
+<div><dt>How we estimated the store maps</dt><dd>Our last maps of about 120 cities tested about 112,000 places on Blinkit, 105,000 on Zepto and 112,000 on Instamart, and each place took between 2.6 and 2.9 seconds. Zepto needs more places next time, because its maps of Delhi NCR and Bengaluru stopped at our limit. For Apify, we assumed 10 browsers for each app, or 30 in total. We have not yet run that many together on our office computer.</dd></div>
+<div><dt>How we estimated the cost of store maps</dt><dd>Each answer is small: about 1 KB on Blinkit, 6 KB on Zepto and 14 KB on Instamart, measured from saved examples. We added an allowance for sending each request and for opening the websites. The higher figure allows for opening them many times.</dd></div>
+<div><dt>What is not included</dt><dd>The monthly cost table does not include making new store maps. That cost is shown in its own section.</dd></div>
 <div><dt>Where the Apify information comes from</dt><dd>Apify's own pages on <a href="https://apify.com/pricing">prices</a>, <a href="https://docs.apify.com/actors/running/usage-and-resources">computers</a>, <a href="https://docs.apify.com/proxy">internet connections</a>, <a href="https://docs.apify.com/actors/running/schedules">timetables</a>, <a href="https://docs.apify.com/storage">storage</a> and <a href="https://docs.apify.com/actors/store">ready-made scrapers</a>, read on 15 December 2026.</dd></div>
 </dl>
 </details>

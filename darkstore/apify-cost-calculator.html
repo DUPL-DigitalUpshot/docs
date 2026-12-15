@@ -26,7 +26,7 @@
   :focus-visible { outline:2px solid var(--ours); outline-offset:2px; }
   .btns { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 16px; } .grid label { display:block; margin-bottom:5px; }
-  .grid > div { display:flex; flex-direction:column; justify-content:flex-end; }
+  .grid > div:not([hidden]) { display:flex; flex-direction:column; justify-content:flex-end; }
   .checks { display:flex; flex-wrap:wrap; gap:8px 20px; } .checks label, .radio { display:flex; gap:9px; align-items:center; font-weight:400; font-size:15px; }
   .brandhead { display:flex; gap:12px; align-items:flex-end; margin-bottom:16px; } .brandhead > div { flex:1; } .brandhead label { display:block; margin-bottom:5px; }
   .block { margin-top:18px; }
@@ -68,6 +68,15 @@
   </section>
 
   <section class="panel">
+    <h2>New store maps for all of India</h2>
+    <p class="small muted" style="margin:4px 0 0">A store map shows which store serves each part of a city. Add this only for a month in which you want new maps. It covers about 120 cities on Blinkit, Zepto and Instamart, whichever brands you choose above.</p>
+    <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+      <div><label for="maps">Maps to make</label><select id="maps"><option value="none">No new maps</option><option value="part">Only the incomplete maps</option><option value="all">Every map again</option></select></div>
+      <div id="mapnbox"><label for="mapn">Times each month</label><input type="number" id="mapn" min="1" max="31"></div>
+    </div>
+  </section>
+
+  <section class="panel">
     <fieldset><legend><h2>How the work is done</h2></legend>
       <label class="radio"><input type="radio" name="method" value="office"><span><b>Our office computer with Apify's connections (suggested)</b><small>We pay Apify only for internet connections.</small></span></label>
       <label class="radio"><input type="radio" name="method" value="apify"><span><b>Our program on Apify's computers</b><small>We pay for connections and for computers. The work continues if our office computer stops.</small></span></label>
@@ -84,7 +93,7 @@
     <div class="note" id="note"></div>
     <div style="margin-top:16px"><label for="rate">Rupees for one US dollar</label><input type="number" id="rate" min="1" step="0.1" style="margin-top:5px"></div>
   </section>
-  <section class="panel" id="sharebox"><h2>Share of each brand</h2><table><tbody id="share"></tbody></table></section>
+  <section class="panel" id="sharebox"><h2>Share of the payment</h2><table><tbody id="share"></tbody></table></section>
 </aside>
 </div>
 
@@ -98,6 +107,7 @@
 <div><dt>Ready-made programs</dt><dd>For 1,000 results: $0.10 for Blinkit (Mindcase), $0.96 for Zepto (memo23) and $4.25 for Instamart (AtTheRate). These are starting prices, so the real price may be higher.</dd></div>
 <div><dt>Monthly plan</dt><dd>The plan fee already includes the same amount of use. You pay the fee or the value of your use, whichever is higher. Apify limits use to $100 a month on Starter, $1,000 on Scale and $5,000 on Business. The calculator chooses the lowest-cost plan that fits.</dd></div>
 <div><dt>Number of stores</dt><dd>From our own store maps, made in November and December 2026. A store that lies between two cities is counted in only one. Delhi NCR includes Gurugram, Noida, Ghaziabad and Faridabad. Some maps of large cities are not complete, so the real number may be higher. Our Kolkata map has 115 Blinkit stores because it includes nearby towns, while our daily Kolkata check covers 90.</dd></div>
+<div><dt>New store maps</dt><dd>Making every map again uses about 3.6 to 8.5 GB of data and about 260 hours of browser time, shared among many browsers. Making only the incomplete maps uses about 2.5 to 5.5 GB and about 165 hours. These are estimates from our maps of November and December 2026, with 10 browsers for each app. Ready-made programs do not make maps, so the calculator uses our own program with Apify's connections for this part.</dd></div>
 <div><dt>Less certain figures</dt><dd>Blinkit is the only app where we have timed a full store check. Zepto figures are approximate. We have no measurement for Instamart, so it uses the Zepto figures.</dd></div>
 <div><dt>Not included</dt><dd>Tax, bank charges for currency conversion, product pictures, and repeated attempts when a website does not answer.</dd></div>
 <div><dt>Source of prices</dt><dd><a href="https://apify.com/pricing">Apify's price page</a> and its <a href="https://docs.apify.com/account/subscriptions">page on plans</a>, read on 15 December 2026.</dd></div>
@@ -111,9 +121,10 @@ const PLANS=[{n:"Starter",fee:19,cap:100,gb:8,ext:.20,cu:.20,ram:64},{n:"Scale",
 const METRO=["Delhi NCR","Mumbai","Bengaluru","Kolkata","Pune","Hyderabad","Chennai"];
 const brand=(name,products,apps,cities,fix)=>({name,products,apps,cities:[...cities],share:100,fix:fix||{}});
 const EX={"Brand A in Kolkata":()=>[brand("Brand A",83,[0],["Kolkata"],{"Kolkata|0":90})],"Brand A in 7 cities":()=>[brand("Brand A",83,[0],METRO)],"Brand B in 7 cities":()=>[brand("Brand B",28,[0,1],["Nagpur","Pune","Raipur","Bhubaneswar","Jabalpur","Amravati","Durg"])],"Both brands":()=>[brand("Brand A",83,[0],METRO),brand("Brand B",28,[0,1],["Nagpur","Pune","Raipur","Bhubaneswar","Jabalpur","Amravati","Durg"])]};
+const MAPS={part:{lo:2.5,hi:5.5,h:165,t:"About 5 to 7 hours"},all:{lo:3.6,hi:8.5,h:260,t:"About 8 to 10 hours"}};
 const KEY="apify-cost-1", $=id=>document.getElementById(id);
-const base=b=>({times:1,days:30,browsers:10,method:"office",rate:90,brands:b});
-let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.brands) S=base(EX[Object.keys(EX)[0]]());
+const base=b=>({times:1,days:30,browsers:10,method:"office",rate:90,maps:"none",mapn:1,brands:b});
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.brands) S=base(EX[Object.keys(EX)[0]]()); S.maps=MAPS[S.maps]?S.maps:"none"; S.mapn=S.mapn||1;
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith("on")?e.addEventListener(x.slice(2),a[x]):x in e&&x!=="list"?e[x]=a[x]:e.setAttribute(x,a[x]);e.append(...k);return e};
 const num=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number(v)||0));
 const stores=(b,c,a)=>b.fix[c+"|"+a]??(CITIES[c]?CITIES[c][a]:0);
@@ -127,8 +138,10 @@ function month(hi){const t={n:0,results:0,gb:0,sec:0},runs=num(S.times,1,24)*num
     if(hi)t.gb+=used.size*num(S.browsers,1,128)*5/1000}
   return{...t,round:t.sec,gb:t.gb*runs,sec:t.sec*runs,results:t.results*runs}}
 function ready(){const runs=num(S.times,1,24)*num(S.days,1,31);let u=0;for(const b of S.brands)for(const c of b.cities)for(const a of b.apps)u+=work(b,c,a).results*runs/1000*APPS[a][1].ready;return u}
-function use(p,m,hi){if(S.method==="ready")return ready();return S.method==="office"?m.gb*(p.gb+p.ext):m.gb*p.gb+m.sec/3600*(hi?2:1)*p.cu}
-function result(){const lo=month(0),hi=month(1);if(!hi.results)return{lo,hi,none:1};
+function mapUse(p,hi){const m=MAPS[S.maps];if(!m)return 0;const k=num(S.mapn,1,31),gb=hi?m.hi:m.lo;return k*(S.method==="apify"?gb*p.gb+m.h*(hi?2:1)*p.cu:gb*(p.gb+p.ext))}
+function use(p,m,hi){return storeUse(p,m,hi)+mapUse(p,hi)}
+function storeUse(p,m,hi){if(S.method==="ready")return ready();return S.method==="office"?m.gb*(p.gb+p.ext):m.gb*p.gb+m.sec/3600*(hi?2:1)*p.cu}
+function result(){const lo=month(0),hi=month(1);if(!hi.results&&!MAPS[S.maps])return{lo,hi,none:1};
   let best;for(const p of PLANS){const u=use(p,hi,1);if(u>p.cap)continue;if(S.method==="apify"&&num(S.browsers,1,128)*2>p.ram)continue;const bill=Math.max(p.fee,u);if(!best||bill<best.high)best={p,high:bill,low:Math.max(p.fee,use(p,lo,0)),uhi:u,ulo:use(p,lo,0)}}
   return{lo,hi,...best,over:!best}}
 const span=(a,b,f)=>f(a)===f(b)?f(a):f(a)+" to "+f(b);
@@ -144,17 +157,19 @@ function calc(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     f("Suggested plan",r.p.n+", "+usd(r.p.fee)+" a month");f("Value of your use",span(r.ulo,r.uhi,usd))}
   f("Stores in each check",n.toLocaleString("en-IN"));
   if(!r.none){f("Product checks each month",r.hi.results.toLocaleString("en-IN"));
-    if(!ready){const t=r.hi.round/Math.min(num(S.browsers,1,128),Math.max(1,n));f("Data each month",span(r.lo.gb,r.hi.gb,v=>v<10?v.toFixed(1):String(Math.round(v)))+" GB");f("Time for one check","About "+time(t));
+    if(!ready&&r.hi.results){const t=r.hi.round/Math.min(num(S.browsers,1,128),Math.max(1,n));f("Data for store checks",span(r.lo.gb,r.hi.gb,v=>v<10?v.toFixed(1):String(Math.round(v)))+" GB");f("Time for one check","About "+time(t));
       if(t*num(S.times,1,24)>86400)notes.push("The checks would need more than 24 hours each day. Increase the number of stores checked at the same time.")}
-    if(!r.over){if(r.p.n!=="Starter"&&r.uhi<r.p.fee)notes.push("Your use may go above $100, which is the most that the Starter plan allows. The "+r.p.n+" plan is therefore needed, and its full fee is payable.");
+    if(MAPS[S.maps]){if(!r.over)f("Store maps, part of your use",span(mapUse(r.p,0),mapUse(r.p,1),usd));f("Time to make the maps",MAPS[S.maps].t);
+      notes.push("The map figures are estimates. Our office can also make the maps without Apify: about "+(S.maps==="part"?"2":"3 to 4")+" days, with no additional charge.")}
+    if(!r.over){if(r.p.n!=="Starter"&&r.uhi<r.p.fee)notes.push("Your use may go above "+(r.p.n==="Scale"?"$100, which is the most that the Starter":"$1,000, which is the most that the Scale")+" plan allows. The "+r.p.n+" plan is therefore needed, and its full fee is payable.");
       if(r.p.n==="Starter"&&r.uhi<19)notes.push("Your use is less than the Starter fee, so you would pay the full fee of $19.")}
     if(S.method==="office"&&num(S.browsers,1,128)>20)notes.push("Our office computer is suitable for about 20 stores at the same time.");
     if(S.brands.some(b=>b.cities.length&&(b.apps.includes(1)||b.apps.includes(2)))&&!ready)notes.push("Zepto and Instamart figures are approximate, because we have not timed full store checks there.")}
   $("note").replaceChildren(...notes.map((t,i)=>el("div",{style:i?"margin-top:8px":""},t)));
-  let total=0;const W=S.brands.map(b=>{let s=0;for(const c of b.cities)for(const a of b.apps)s+=weight(b,c,a);total+=s;return s});const high=r.high||0;
-  $("sharebox").hidden=S.brands.length<2||!high;
-  $("share").replaceChildren(...S.brands.map((b,i)=>el("tr",{},el("td",{},b.name||"Brand "+(i+1)),el("td",{className:"r"},"Up to "+inr(total?high*W[i]/total:0)))));
-  document.querySelectorAll("[data-cost]").forEach(d=>{const[i,c]=d.dataset.cost.split("|"),b=S.brands[i];let s=0;for(const a of b.apps)s+=weight(b,c,a);d.textContent=high?inr(total?high*s/total:0):"–"});
+  let total=0;const W=S.brands.map(b=>{let s=0;for(const c of b.cities)for(const a of b.apps)s+=weight(b,c,a);total+=s;return s});const high=r.high||0,mapCost=high&&r.uhi?high*mapUse(r.p,1)/r.uhi:0,pool=high-mapCost;
+  $("sharebox").hidden=!high||(S.brands.length<2&&!mapCost);
+  $("share").replaceChildren(...S.brands.map((b,i)=>el("tr",{},el("td",{},b.name||"Brand "+(i+1)),el("td",{className:"r"},"Up to "+inr(total?pool*W[i]/total:0)))),...(mapCost?[el("tr",{},el("td",{},"New store maps"),el("td",{className:"r"},"Up to "+inr(mapCost)))]:[]));
+  document.querySelectorAll("[data-cost]").forEach(d=>{const[i,c]=d.dataset.cost.split("|"),b=S.brands[i];let s=0;for(const a of b.apps)s+=weight(b,c,a);d.textContent=high?inr(total?pool*s/total:0):"–"});$("mapnbox").hidden=!MAPS[S.maps];
   document.querySelectorAll("[data-sum]").forEach(d=>{const b=S.brands[d.dataset.sum];let s=0;for(const c of b.cities)for(const a of b.apps)s+=stores(b,c,a);d.textContent=b.cities.length?b.cities.length+(b.cities.length===1?" city, ":" cities, ")+s.toLocaleString("en-IN")+" stores":"No city chosen"});
 }
 function field(label,id,input){return el("div",{},el("label",{htmlFor:id},label),Object.assign(input,{id}))}
@@ -177,9 +192,10 @@ function card(b,i){
   const sum=el("span",{className:"muted",style:"font-weight:400"});sum.dataset.sum=i;
   const d=el("details",{className:"pick",open:!b.cities.length},el("summary",{},"Choose cities: ",sum),el("div",{className:"pickin"},el("div",{className:"btns",style:"margin-bottom:10px"},el("button",{type:"button",onclick:()=>setC([...METRO])},"7 largest cities"),el("button",{type:"button",onclick:()=>setC(Object.keys(CITIES).filter(c=>total(c)))},"All cities in India we have mapped"),el("button",{type:"button",className:"plain",onclick:()=>setC([])},"Clear")),q,list));
   q.addEventListener("input",drawList);p.append(el("div",{className:"block"},el("h3",{},"Cities where the brand is available"),d,tbl));drawList();drawTable();return p}
-function draw(){$("brands").replaceChildren(...S.brands.map(card));for(const k of["times","days","browsers","rate"])$(k).value=S[k];document.querySelectorAll("[name=method]").forEach(r=>r.checked=r.value===S.method);calc()}
+function draw(){$("brands").replaceChildren(...S.brands.map(card));for(const k of["times","days","browsers","rate"])$(k).value=S[k];$("maps").value=S.maps;$("mapn").value=S.mapn;document.querySelectorAll("[name=method]").forEach(r=>r.checked=r.value===S.method);calc()}
 for(const k of["times","days","browsers","rate"])$(k).addEventListener("input",e=>{S[k]=k==="rate"?(Number(e.target.value)||0):num(e.target.value,1,k==="times"?24:k==="days"?31:128);calc()});
 document.querySelectorAll("[name=method]").forEach(r=>r.addEventListener("change",e=>{S.method=e.target.value;calc()}));
+$("maps").addEventListener("change",e=>{S.maps=e.target.value;calc()});$("mapn").addEventListener("input",e=>{S.mapn=num(e.target.value,1,31);calc()});
 $("add").addEventListener("click",()=>{S.brands.push(brand("New brand",30,[0],[]));draw();const n=$("n"+(S.brands.length-1));n.focus();n.select()});
 for(const k in EX)$("examples").append(el("button",{type:"button",onclick:()=>{S=base(EX[k]());draw()}},k));
 draw();
