@@ -14,7 +14,7 @@
   h1 { font-size:32px; line-height:1.2; letter-spacing:-.02em; margin:0 0 10px; text-wrap:balance; }
   h2 { font-size:21px; letter-spacing:-.01em; margin:56px 0 6px; }
   h3 { font-size:17px; margin:28px 0 6px; }
-  p { margin:0 0 14px; max-width:68ch; }
+  p { margin:0 0 14px; text-wrap:pretty; }
   .lede { font-size:18px; color:var(--ink2); }
   .muted { color:var(--muted); } .small { font-size:13.5px; }
   .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; }
@@ -60,6 +60,10 @@
     .scroll table { min-width:620px; }
   }
   @media print { body { background:#fff; } h2 { break-after:avoid; } .panel { break-inside:avoid; } }
+  .notes { margin:0 0 8px; font-size:14.5px; }
+  .notes div { display:grid; grid-template-columns:220px 1fr; gap:4px 28px; padding:13px 0; border-top:1px solid var(--line); }
+  .notes dt { font-weight:600; } .notes dd { margin:0; color:var(--ink2); }
+  @media (max-width:640px) { .notes div { grid-template-columns:1fr; } }
 </style>
 </head>
 <body><main>
@@ -191,15 +195,15 @@
 
 <details class="panel">
 <summary>How we calculated these figures</summary>
-<div class="small">
-<p><b>What we measured.</b> In Kolkata, we timed 22 stores on 15 December, with 83 products in each. One store was completed about every 163 seconds. The daily check times come from our records of 13 and 14 December. The amount of data, 1.8 MB for each store, was measured from one Kolkata store.</p>
-<p><b>How we estimated the speed.</b> We allowed 150 seconds for each Kolkata store and divided the stores among 10 browsers, or 20 browsers for 843 stores. For the daily checks, we used the same time for each location as today. Work on Apify's computers may be slower than this, because a small computer there has limited processing power.</p>
-<p><b>How we estimated the cost.</b> We used 30 days at Starter plan prices, 1 to 2 GB of memory for each browser, and 3 to 5 MB of data each time a website is opened. For the daily checks, we assumed that product pictures are not downloaded. If they are, the cost could be several times higher.</p>
-<p><b>Cost of the ready-made scraper.</b> We counted one result for each product in each store, at Mindcase's lowest listed price of $0.10 for 1,000 results. The actual price may be higher.</p>
-<p><b>What we still need to confirm.</b> Apify's documents do not say how many internet connections it has in India. The Zepto and Instamart scrapers listed above say that they use Indian connections.</p>
-<p><b>What is not included.</b> The cost of preparing store maps, because we do this only occasionally.</p>
-<p><b>Where the Apify information comes from.</b> Apify's own pages on <a href="https://apify.com/pricing">prices</a>, <a href="https://docs.apify.com/actors/running/usage-and-resources">computers</a>, <a href="https://docs.apify.com/proxy">internet connections</a>, <a href="https://docs.apify.com/actors/running/schedules">timetables</a>, <a href="https://docs.apify.com/storage">storage</a> and <a href="https://docs.apify.com/actors/store">ready-made scrapers</a>, read on 15 December 2026.</p>
-</div>
+<dl class="notes">
+<div><dt>What we measured</dt><dd>In Kolkata, we timed 22 stores on 15 December, with 83 products in each. One store was completed about every 163 seconds. The daily check times come from our records of 13 and 14 December. The amount of data, 1.8 MB for each store, was measured from one Kolkata store.</dd></div>
+<div><dt>How we estimated the speed</dt><dd>We allowed 150 seconds for each Kolkata store and divided the stores among 10 browsers, or 20 browsers for 843 stores. For the daily checks, we used the same time for each location as today. Work on Apify's computers may be slower than this, because a small computer there has limited processing power.</dd></div>
+<div><dt>How we estimated the cost</dt><dd>We used 30 days at Starter plan prices, 1 to 2 GB of memory for each browser, and 3 to 5 MB of data each time a website is opened. For the daily checks, we assumed that product pictures are not downloaded. If they are, the cost could be several times higher.</dd></div>
+<div><dt>Cost of the ready-made scraper</dt><dd>We counted one result for each product in each store, at Mindcase's lowest listed price of $0.10 for 1,000 results. The actual price may be higher.</dd></div>
+<div><dt>What we still need to confirm</dt><dd>Apify's documents do not say how many internet connections it has in India. The Zepto and Instamart scrapers listed above say that they use Indian connections.</dd></div>
+<div><dt>What is not included</dt><dd>The cost of preparing store maps, because we do this only occasionally.</dd></div>
+<div><dt>Where the Apify information comes from</dt><dd>Apify's own pages on <a href="https://apify.com/pricing">prices</a>, <a href="https://docs.apify.com/actors/running/usage-and-resources">computers</a>, <a href="https://docs.apify.com/proxy">internet connections</a>, <a href="https://docs.apify.com/actors/running/schedules">timetables</a>, <a href="https://docs.apify.com/storage">storage</a> and <a href="https://docs.apify.com/actors/store">ready-made scrapers</a>, read on 15 December 2026.</dd></div>
+</dl>
 </details>
 
 </main></body></html>
