@@ -120,31 +120,31 @@ header{background:linear-gradient(#fff 0 calc(100% - 110px),var(--mint) 0)}}
 
 <section class="m"><div class="w">
 <h2>Today, one round takes almost four hours</h2>
-<p>We work with one visitor. A visitor is one browser window that goes from store to store, spending about six minutes at each. If several visitors worked at the same time, the same round would finish much sooner. Try it.</p>
+<p>We work with one visitor (crawler). A visitor is one browser window that goes from store to store, spending about six minutes at each. If several visitors (crawlers) worked at the same time, the same round would finish much sooner. Try it.</p>
 <div class="btns" id="nv"></div>
 <div class="clock"><div class="num" id="ct">0 min</div><div id="cs" style="font-size:20px"></div></div>
 <div id="race"></div>
 <div class="btns"><button class="go" id="go">Start the round</button></div>
-<p class="note">One visitor is our real speed: 3 hours 55 minutes. The times for more visitors are estimates.</p>
+<p class="note">One visitor (crawler) is our real speed: 3 hours 55 minutes. The times for more visitors (crawlers) are estimates.</p>
 </div></section>
 
 <section><div class="w">
-<h2>Why we cannot simply send ten visitors today</h2>
+<h2>Why we cannot simply send ten visitors (crawlers) today</h2>
 <p>Every internet connection has an address, called an IP address. A website uses it to see where its visitors come from. All our visits come from one address. <b>If we send too many from a single IP address, we can be blocked.</b></p>
-<div class="doors"><div><svg id="d1" viewBox="0 0 500 340" role="img" aria-label="Ten visitors sharing one internet address; the website may block that address"></svg><h3>Ten visitors, one address</h3><p>To the website, this looks like one person asking far too much. It may block that address, which means it stops answering us. All ten visitors would stop at once, and you would have no information for that round.</p></div>
-<div><svg id="d2" viewBox="0 0 500 340" role="img" aria-label="Ten visitors, each with its own internet address; all reach the website"></svg><h3>Ten visitors, ten addresses</h3><p>Each address makes only a few visits, at an ordinary pace. If one address has a problem, the other nine can carry on.</p></div></div>
+<div class="doors"><div><svg id="d1" viewBox="0 0 500 340" role="img" aria-label="Ten visitors (crawlers) sharing one internet address; the website may block that address"></svg><h3>Ten visitors (crawlers), one address</h3><p>To the website, this looks like one person asking far too much. It may block that address, which means it stops answering us. All ten visitors (crawlers) would stop at once, and you would have no information for that round.</p></div>
+<div><svg id="d2" viewBox="0 0 500 340" role="img" aria-label="Ten visitors (crawlers), each with its own internet address; all reach the website"></svg><h3>Ten visitors (crawlers), ten addresses</h3><p>Each address makes only a few visits, at an ordinary pace. If one address has a problem, the other nine can carry on.</p></div></div>
 <p>Blinkit has not blocked us so far. We visit slowly on purpose, to keep the risk low. That is also why a round takes so long.</p>
 </div></section>
 
 <section class="m"><div class="w">
 <h2>What we propose</h2>
-<p>A monthly subscription to a service that provides many internet addresses. Our crawler would connect to it through an API, which is a way for two programs to talk to each other. Several visitors could then work side by side.</p>
+<p>A monthly subscription to a service that provides many internet addresses. Our crawler would connect to it through an API, which is a way for two programs to talk to each other. Several visitors (crawlers) could then work side by side.</p>
 <table><thead><tr><th></th><th>Today</th><th>With the subscription</th></tr></thead><tbody>
-<tr><th>Visitors at the same time</th><td>1</td><td>Up to 10</td></tr>
+<tr><th>Visitors (crawlers) at the same time</th><td>1</td><td>Up to 10</td></tr>
 <tr><th>Time for 40 stores</th><td>3 hours 55 minutes</td><td>About 25 minutes (estimate)</td></tr>
 <tr><th>Rounds a day</th><td>1</td><td>4, for example morning, noon, afternoon and evening</td></tr>
 <tr><th>When a product runs out</th><td>You may learn of it the next day</td><td>You can learn of it the same day</td></tr>
-<tr><th>If one address is blocked</th><td>The whole round stops</td><td>The other visitors can carry on</td></tr></tbody></table>
+<tr><th>If one address is blocked</th><td>The whole round stops</td><td>The other visitors (crawlers) can carry on</td></tr></tbody></table>
 <h3 style="margin-top:40px">How we would begin</h3>
 <ol class="start"><li><h3>Check the rules</h3><p>We confirm that this way of collecting information is allowed under the website’s terms of use.</p></li>
 <li><h3>Try a few stores</h3><p>We run 5 to 10 stores through the service and compare the results with our usual check.</p></li>
@@ -156,7 +156,7 @@ header{background:linear-gradient(#fff 0 calc(100% - 110px),var(--mint) 0)}}
 <dl><div><dt>Store</dt><dd>A small Blinkit warehouse that delivers to the homes around it. Shoppers cannot walk in.</dd></div>
 <div><dt>Store map</dt><dd>Our list of the stores in a city and the area each one serves.</dd></div>
 <div><dt>Crawler</dt><dd>Our program that opens a website and writes down what it shows.</dd></div>
-<div><dt>Visitor</dt><dd>One browser window used by the crawler. One visitor sees one store at a time.</dd></div>
+<div><dt>Visitor (crawler)</dt><dd>One browser window used by the crawler. One visitor sees one store at a time.</dd></div>
 <div><dt>Round</dt><dd>One complete check of all 40 stores.</dd></div>
 <div><dt>Search word</dt><dd>What a shopper types to find a product, such as “ketchup” or “olive oil”.</dd></div>
 <div><dt>In stock</dt><dd>The shopper can add the product to the basket at that moment.</dd></div>
@@ -228,7 +228,7 @@ const mode=m=>{press($('#mode'),m);$('#pick').hidden=!!m;$('#pick').style.displa
  const f=m=>{m=Math.round(m);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:m+' min'};let prev=[];
  const paint=m=>{let done=0;const per=[0,0,0,0];for(let i=0;i<40;i++){const s=Math.floor(i/n)*V,z=m>=s+V-1e-6?2:m>=s&&m>0?1:0;if(z==2){done++;per[D.stores[i].c]++}if(prev[i]!=z){cells[i].replaceChildren(ic(z));prev[i]=z}}per.forEach((q,k)=>cells['o'+k].textContent=q+' of 10');$('#ct').textContent=f(m);$('#cs').textContent=done==40?'All 40 stores are done.':`${done} of 40 stores done`};
  const set=i=>{cancelAnimationFrame(raf);n=N[i];press($('#nv'),i);paint(0);$('#go').textContent='Start the round'};
- N.forEach((q,i)=>H('button',$('#nv'),q==1?'1 visitor, as today':q+' visitors').onclick=()=>set(i));
+ N.forEach((q,i)=>H('button',$('#nv'),q==1?'1 visitor (crawler), as today':q+' visitors (crawlers)').onclick=()=>set(i));
  $('#go').onclick=()=>{cancelAnimationFrame(raf);const b=performance.now(),end=Math.ceil(40/n)*V;const t=q=>{const m=Math.min(end,Math.max(0,q-b)/1000*18);paint(m);if(m<end)raf=requestAnimationFrame(t);else $('#go').textContent='Start again'};raf=requestAnimationFrame(t)};set(0)}
 // addresses
 [['#d1',1],['#d2',10]].forEach(([q,n])=>{const s=$(q),T=(x,y,t,a)=>S('text',{x,y,'text-anchor':'middle','font-family':'Mukta','font-weight':600,'font-size':15,fill:'#1a2a20',...a},s,t),bad=n==1;
